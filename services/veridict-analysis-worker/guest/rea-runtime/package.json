@@ -6,7 +6,7 @@
     "node": "24.22.1"
   },
   "dependencies": {
-    "rea-agents": "6.8.0"
+    "rea-agents": "7.0.0"
   },
   "overrides": {
     "zod": "4.6.6",
