@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ScanPlanStepReasonCode = typeof ScanPlanStepReasonCode[keyof typeof ScanPlanStepReasonCode];
-
+export type ScanPlanStepReasonCode =
+  (typeof ScanPlanStepReasonCode)[keyof typeof ScanPlanStepReasonCode];
 
 export const ScanPlanStepReasonCode = {
   consent_checked: 'consent_checked',

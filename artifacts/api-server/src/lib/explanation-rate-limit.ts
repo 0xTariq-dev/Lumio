@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createHmac } from 'node:crypto';
 
 export interface RateLimitDecision {
   allowed: boolean;
@@ -9,7 +9,7 @@ export function createHmacWindowLimiter(
   secret: string,
   limit: number,
   windowMs: number,
-  maxSubjects = 10_000,
+  maxSubjects = 10_000
 ): (subject: string, now?: number) => RateLimitDecision {
   const requestsBySubject = new Map<string, number[]>();
 
@@ -21,10 +21,10 @@ export function createHmacWindowLimiter(
       };
     }
 
-    const key = createHmac("sha256", secret)
-      .update("veridict:explanation-rate:v1\0")
+    const key = createHmac('sha256', secret)
+      .update('veridict:explanation-rate:v1\0')
       .update(subject)
-      .digest("hex");
+      .digest('hex');
     const windowStart = now - windowMs;
     const current = requestsBySubject.get(key) ?? [];
     const recent = current.filter((timestamp) => timestamp > windowStart);
@@ -33,10 +33,7 @@ export function createHmacWindowLimiter(
       requestsBySubject.set(key, recent);
       return {
         allowed: false,
-        retryAfterSeconds: Math.max(
-          1,
-          Math.ceil((recent[0] + windowMs - now) / 1000),
-        ),
+        retryAfterSeconds: Math.max(1, Math.ceil((recent[0] + windowMs - now) / 1000)),
       };
     }
 

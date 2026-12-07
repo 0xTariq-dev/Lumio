@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AnalysisStatusWorkerStatus = typeof AnalysisStatusWorkerStatus[keyof typeof AnalysisStatusWorkerStatus];
-
+export type AnalysisStatusWorkerStatus =
+  (typeof AnalysisStatusWorkerStatus)[keyof typeof AnalysisStatusWorkerStatus];
 
 export const AnalysisStatusWorkerStatus = {
   ready: 'ready',

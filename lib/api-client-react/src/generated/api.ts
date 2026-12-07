@@ -5,10 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import {
-  useMutation,
-  useQuery
-} from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -21,7 +18,7 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
 } from '@tanstack/react-query';
 
 import type {
@@ -42,20 +39,17 @@ import type {
   ScanReport,
   ScanSnapshot,
   SpeakSummaryInput,
-  UrlScanInput
+  UrlScanInput,
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
-import type { ErrorType , BodyType } from '../custom-fetch';
+import type { BodyType, ErrorType } from '../custom-fetch';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
-      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
+type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
-
-
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
@@ -73,227 +67,256 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 export const getHealthCheckUrl = () => {
-
-
-
-
-  return `/api/healthz`
-}
+  return '/api/healthz';
+};
 
 /**
  * Returns server health status
  * @summary Health check
  */
-export const healthCheck = async ( options?: Parameters<typeof customFetch>[1]): Promise<HealthStatus> => {
-
-  return customFetch<HealthStatus>(getHealthCheckUrl(),
-  {
+export const healthCheck = async (
+  options?: Parameters<typeof customFetch>[1]
+): Promise<HealthStatus> => {
+  return customFetch<HealthStatus>(getHealthCheckUrl(), {
     ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
+    method: 'GET',
+  });
+};
 
 export const getHealthCheckQueryKey = () => {
-    return [
-    `/api/healthz`
-    ] as const;
-    }
+  return ['/api/healthz'] as const;
+};
 
+export const getHealthCheckQueryOptions = <
+  TData = Awaited<ReturnType<typeof healthCheck>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-export const getHealthCheckQueryOptions = <TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
+  const queryKey = queryOptions?.queryKey ?? getHealthCheckQueryKey();
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof healthCheck>>> = ({ signal }) =>
+    healthCheck({ signal, ...requestOptions });
 
-  const queryKey =  queryOptions?.queryKey ?? getHealthCheckQueryKey();
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof healthCheck>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
+export type HealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healthCheck>>>;
+export type HealthCheckQueryError = ErrorType<unknown>;
 
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof healthCheck>>> = ({ signal }) => healthCheck({ signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type HealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healthCheck>>>
-export type HealthCheckQueryError = ErrorType<unknown>
-
-
-export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
+export function useHealthCheck<
+  TData = Awaited<ReturnType<typeof healthCheck>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof healthCheck>>,
           TError,
           Awaited<ReturnType<typeof healthCheck>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useHealthCheck<
+  TData = Awaited<ReturnType<typeof healthCheck>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof healthCheck>>,
           TError,
           Awaited<ReturnType<typeof healthCheck>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useHealthCheck<
+  TData = Awaited<ReturnType<typeof healthCheck>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
  * @summary Health check
  */
 
-export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useHealthCheck<
+  TData = Awaited<ReturnType<typeof healthCheck>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getHealthCheckQueryOptions(options);
 
-  const queryOptions = getHealthCheckQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-
-
-
-
-
-
 export const getGetAnalysisStatusUrl = () => {
-
-
-
-
-  return `/api/analysis/status`
-}
+  return '/api/analysis/status';
+};
 
 /**
  * @summary Get analyzer readiness and limits
  */
-export const getAnalysisStatus = async ( options?: Parameters<typeof customFetch>[1]): Promise<AnalysisStatus> => {
-
-  return customFetch<AnalysisStatus>(getGetAnalysisStatusUrl(),
-  {
+export const getAnalysisStatus = async (
+  options?: Parameters<typeof customFetch>[1]
+): Promise<AnalysisStatus> => {
+  return customFetch<AnalysisStatus>(getGetAnalysisStatusUrl(), {
     ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
+    method: 'GET',
+  });
+};
 
 export const getGetAnalysisStatusQueryKey = () => {
-    return [
-    `/api/analysis/status`
-    ] as const;
-    }
+  return ['/api/analysis/status'] as const;
+};
 
+export const getGetAnalysisStatusQueryOptions = <
+  TData = Awaited<ReturnType<typeof getAnalysisStatus>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnalysisStatus>>, TError, TData>>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-export const getGetAnalysisStatusQueryOptions = <TData = Awaited<ReturnType<typeof getAnalysisStatus>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnalysisStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
+  const queryKey = queryOptions?.queryKey ?? getGetAnalysisStatusQueryKey();
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getAnalysisStatus>>> = ({ signal }) =>
+    getAnalysisStatus({ signal, ...requestOptions });
 
-  const queryKey =  queryOptions?.queryKey ?? getGetAnalysisStatusQueryKey();
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getAnalysisStatus>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
+export type GetAnalysisStatusQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getAnalysisStatus>>
+>;
+export type GetAnalysisStatusQueryError = ErrorType<unknown>;
 
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAnalysisStatus>>> = ({ signal }) => getAnalysisStatus({ signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAnalysisStatus>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetAnalysisStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getAnalysisStatus>>>
-export type GetAnalysisStatusQueryError = ErrorType<unknown>
-
-
-export function useGetAnalysisStatus<TData = Awaited<ReturnType<typeof getAnalysisStatus>>, TError = ErrorType<unknown>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnalysisStatus>>, TError, TData>> & Pick<
+export function useGetAnalysisStatus<
+  TData = Awaited<ReturnType<typeof getAnalysisStatus>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnalysisStatus>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAnalysisStatus>>,
           TError,
           Awaited<ReturnType<typeof getAnalysisStatus>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetAnalysisStatus<TData = Awaited<ReturnType<typeof getAnalysisStatus>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnalysisStatus>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetAnalysisStatus<
+  TData = Awaited<ReturnType<typeof getAnalysisStatus>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnalysisStatus>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAnalysisStatus>>,
           TError,
           Awaited<ReturnType<typeof getAnalysisStatus>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetAnalysisStatus<TData = Awaited<ReturnType<typeof getAnalysisStatus>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnalysisStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetAnalysisStatus<
+  TData = Awaited<ReturnType<typeof getAnalysisStatus>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnalysisStatus>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
  * @summary Get analyzer readiness and limits
  */
 
-export function useGetAnalysisStatus<TData = Awaited<ReturnType<typeof getAnalysisStatus>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnalysisStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useGetAnalysisStatus<
+  TData = Awaited<ReturnType<typeof getAnalysisStatus>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnalysisStatus>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetAnalysisStatusQueryOptions(options);
 
-  const queryOptions = getGetAnalysisStatusQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-
-
-
-
-
-
 export const getCreateUrlScanUrl = () => {
-
-
-
-
-  return `/api/scans/url`
-}
+  return '/api/scans/url';
+};
 
 /**
  * @summary Queue a consented URL scan
  */
-export const createUrlScan = async (urlScanInput: UrlScanInput, options?: Parameters<typeof customFetch>[1]): Promise<ScanAccepted> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const createUrlScan = async (
+  urlScanInput: UrlScanInput,
+  options?: Parameters<typeof customFetch>[1]
+): Promise<ScanAccepted> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string]
+        )
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -302,435 +325,512 @@ export const createUrlScan = async (urlScanInput: UrlScanInput, options?: Parame
     }
     return headers;
   };
-return customFetch<ScanAccepted>(getCreateUrlScanUrl(),
-  {
+  return customFetch<ScanAccepted>(getCreateUrlScanUrl(), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(urlScanInput)
-  }
-);}
-
-
-
-
+    body: JSON.stringify(urlScanInput),
+  });
+};
 
 export const getCreateUrlScanMutationKey = () => ['createUrlScan'] as const;
 
-export const getCreateUrlScanMutationOptions = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createUrlScan>>, TError,CreateUrlScanMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof createUrlScan>>, TError,CreateUrlScanMutationVariables, TContext> => {
+export const getCreateUrlScanMutationOptions = <
+  TError = ErrorType<ApiError>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createUrlScan>>,
+    TError,
+    CreateUrlScanMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createUrlScan>>,
+  TError,
+  CreateUrlScanMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreateUrlScanMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
-const mutationKey = getCreateUrlScanMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createUrlScan>>,
+    CreateUrlScanMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
 
+    return createUrlScan(data, requestOptions);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type CreateUrlScanMutationResult = NonNullable<Awaited<ReturnType<typeof createUrlScan>>>;
+export type CreateUrlScanMutationBody = BodyType<UrlScanInput>;
+export type CreateUrlScanMutationError = ErrorType<ApiError>;
+export type CreateUrlScanMutationVariables = { data: BodyType<UrlScanInput> };
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createUrlScan>>, CreateUrlScanMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  createUrlScan(data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CreateUrlScanMutationResult = NonNullable<Awaited<ReturnType<typeof createUrlScan>>>
-    export type CreateUrlScanMutationBody = BodyType<UrlScanInput>
-    export type CreateUrlScanMutationError = ErrorType<ApiError>
-    export type CreateUrlScanMutationVariables = {data: BodyType<UrlScanInput>}
-
-    /**
+/**
  * @summary Queue a consented URL scan
  */
-export const useCreateUrlScan = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createUrlScan>>, TError,CreateUrlScanMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof createUrlScan>>,
-        TError,
-        CreateUrlScanMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCreateUrlScanMutationOptions(options), queryClient);
-    }
+export const useCreateUrlScan = <TError = ErrorType<ApiError>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createUrlScan>>,
+      TError,
+      CreateUrlScanMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof createUrlScan>>,
+  TError,
+  CreateUrlScanMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreateUrlScanMutationOptions(options), queryClient);
+};
 
 export const getCreateEmailScanUrl = () => {
-
-
-
-
-  return `/api/scans/email`
-}
+  return '/api/scans/email';
+};
 
 /**
  * Accepts an .eml file up to 10 MB. The file is processed transiently and is not stored.
  * @summary Queue a consented EML scan
  */
-export const createEmailScan = async (emailScanInput: EmailScanInput, options?: Parameters<typeof customFetch>[1]): Promise<ScanAccepted> => {
-    const formData = new FormData();
-formData.append(`file`, emailScanInput.file);
-formData.append(`consent`, emailScanInput.consent.toString())
-if(emailScanInput.agentReview !== undefined) {
- formData.append(`agentReview`, emailScanInput.agentReview.toString())
- }
-if(emailScanInput.parseAttachmentsWithAi !== undefined) {
- formData.append(`parseAttachmentsWithAi`, emailScanInput.parseAttachmentsWithAi.toString())
- }
-
-  return customFetch<ScanAccepted>(getCreateEmailScanUrl(),
-  {
-    ...options,
-    method: 'POST'
-    ,
-    body: formData
+export const createEmailScan = async (
+  emailScanInput: EmailScanInput,
+  options?: Parameters<typeof customFetch>[1]
+): Promise<ScanAccepted> => {
+  const formData = new FormData();
+  formData.append('file', emailScanInput.file);
+  formData.append('consent', emailScanInput.consent.toString());
+  if (emailScanInput.agentReview !== undefined) {
+    formData.append('agentReview', emailScanInput.agentReview.toString());
   }
-);}
+  if (emailScanInput.parseAttachmentsWithAi !== undefined) {
+    formData.append('parseAttachmentsWithAi', emailScanInput.parseAttachmentsWithAi.toString());
+  }
 
-
-
-
+  return customFetch<ScanAccepted>(getCreateEmailScanUrl(), {
+    ...options,
+    method: 'POST',
+    body: formData,
+  });
+};
 
 export const getCreateEmailScanMutationKey = () => ['createEmailScan'] as const;
 
-export const getCreateEmailScanMutationOptions = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createEmailScan>>, TError,CreateEmailScanMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof createEmailScan>>, TError,CreateEmailScanMutationVariables, TContext> => {
+export const getCreateEmailScanMutationOptions = <
+  TError = ErrorType<ApiError>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createEmailScan>>,
+    TError,
+    CreateEmailScanMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createEmailScan>>,
+  TError,
+  CreateEmailScanMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreateEmailScanMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
-const mutationKey = getCreateEmailScanMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createEmailScan>>,
+    CreateEmailScanMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
 
+    return createEmailScan(data, requestOptions);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type CreateEmailScanMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createEmailScan>>
+>;
+export type CreateEmailScanMutationBody = BodyType<EmailScanInput>;
+export type CreateEmailScanMutationError = ErrorType<ApiError>;
+export type CreateEmailScanMutationVariables = { data: BodyType<EmailScanInput> };
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createEmailScan>>, CreateEmailScanMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  createEmailScan(data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CreateEmailScanMutationResult = NonNullable<Awaited<ReturnType<typeof createEmailScan>>>
-    export type CreateEmailScanMutationBody = BodyType<EmailScanInput>
-    export type CreateEmailScanMutationError = ErrorType<ApiError>
-    export type CreateEmailScanMutationVariables = {data: BodyType<EmailScanInput>}
-
-    /**
+/**
  * @summary Queue a consented EML scan
  */
-export const useCreateEmailScan = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createEmailScan>>, TError,CreateEmailScanMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof createEmailScan>>,
-        TError,
-        CreateEmailScanMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCreateEmailScanMutationOptions(options), queryClient);
-    }
+export const useCreateEmailScan = <TError = ErrorType<ApiError>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createEmailScan>>,
+      TError,
+      CreateEmailScanMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof createEmailScan>>,
+  TError,
+  CreateEmailScanMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreateEmailScanMutationOptions(options), queryClient);
+};
 
-export const getGetScanUrl = (scanId: string,) => {
-
-
-
-
-  return `/api/scans/${scanId}`
-}
+export const getGetScanUrl = (scanId: string) => {
+  return `/api/scans/${scanId}`;
+};
 
 /**
  * @summary Get a transient scan status snapshot
  */
-export const getScan = async (scanId: string, options?: Parameters<typeof customFetch>[1]): Promise<ScanSnapshot> => {
-
-  return customFetch<ScanSnapshot>(getGetScanUrl(scanId),
-  {
+export const getScan = async (
+  scanId: string,
+  options?: Parameters<typeof customFetch>[1]
+): Promise<ScanSnapshot> => {
+  return customFetch<ScanSnapshot>(getGetScanUrl(scanId), {
     ...options,
-    method: 'GET'
+    method: 'GET',
+  });
+};
 
+export const getGetScanQueryKey = (scanId: string) => {
+  return [`/api/scans/${scanId}`] as const;
+};
 
+export const getGetScanQueryOptions = <
+  TData = Awaited<ReturnType<typeof getScan>>,
+  TError = ErrorType<ApiError>,
+>(
+  scanId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getScan>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
   }
-);}
-
-
-
-
-
-export const getGetScanQueryKey = (scanId: string,) => {
-    return [
-    `/api/scans/${scanId}`
-    ] as const;
-    }
-
-
-export const getGetScanQueryOptions = <TData = Awaited<ReturnType<typeof getScan>>, TError = ErrorType<ApiError>>(scanId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScan>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getGetScanQueryKey(scanId);
 
-  const queryKey =  queryOptions?.queryKey ?? getGetScanQueryKey(scanId);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getScan>>> = ({ signal }) =>
+    getScan(scanId, { signal, ...requestOptions });
 
+  return {
+    queryKey,
+    queryFn,
+    enabled: scanId !== null && scanId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getScan>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
 
+export type GetScanQueryResult = NonNullable<Awaited<ReturnType<typeof getScan>>>;
+export type GetScanQueryError = ErrorType<ApiError>;
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getScan>>> = ({ signal }) => getScan(scanId, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: scanId !== null && scanId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getScan>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetScanQueryResult = NonNullable<Awaited<ReturnType<typeof getScan>>>
-export type GetScanQueryError = ErrorType<ApiError>
-
-
-export function useGetScan<TData = Awaited<ReturnType<typeof getScan>>, TError = ErrorType<ApiError>>(
- scanId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScan>>, TError, TData>> & Pick<
+export function useGetScan<
+  TData = Awaited<ReturnType<typeof getScan>>,
+  TError = ErrorType<ApiError>,
+>(
+  scanId: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getScan>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getScan>>,
           TError,
           Awaited<ReturnType<typeof getScan>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetScan<TData = Awaited<ReturnType<typeof getScan>>, TError = ErrorType<ApiError>>(
- scanId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScan>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetScan<
+  TData = Awaited<ReturnType<typeof getScan>>,
+  TError = ErrorType<ApiError>,
+>(
+  scanId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getScan>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getScan>>,
           TError,
           Awaited<ReturnType<typeof getScan>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetScan<TData = Awaited<ReturnType<typeof getScan>>, TError = ErrorType<ApiError>>(
- scanId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScan>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetScan<
+  TData = Awaited<ReturnType<typeof getScan>>,
+  TError = ErrorType<ApiError>,
+>(
+  scanId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getScan>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
  * @summary Get a transient scan status snapshot
  */
 
-export function useGetScan<TData = Awaited<ReturnType<typeof getScan>>, TError = ErrorType<ApiError>>(
- scanId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScan>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useGetScan<
+  TData = Awaited<ReturnType<typeof getScan>>,
+  TError = ErrorType<ApiError>,
+>(
+  scanId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getScan>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetScanQueryOptions(scanId, options);
 
-  const queryOptions = getGetScanQueryOptions(scanId,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-
-
-
-
-
-
-export const getCancelScanUrl = (scanId: string,) => {
-
-
-
-
-  return `/api/scans/${scanId}/cancel`
-}
+export const getCancelScanUrl = (scanId: string) => {
+  return `/api/scans/${scanId}/cancel`;
+};
 
 /**
  * Stops worker work for one scan. Completed reports remain unchanged.
  * @summary Cancel one queued or running scan
  */
-export const cancelScan = async (scanId: string, options?: Parameters<typeof customFetch>[1]): Promise<ScanCancellation> => {
-
-  return customFetch<ScanCancellation>(getCancelScanUrl(scanId),
-  {
+export const cancelScan = async (
+  scanId: string,
+  options?: Parameters<typeof customFetch>[1]
+): Promise<ScanCancellation> => {
+  return customFetch<ScanCancellation>(getCancelScanUrl(scanId), {
     ...options,
-    method: 'POST'
-
-
-  }
-);}
-
-
-
-
+    method: 'POST',
+  });
+};
 
 export const getCancelScanMutationKey = () => ['cancelScan'] as const;
 
-export const getCancelScanMutationOptions = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelScan>>, TError,CancelScanMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof cancelScan>>, TError,CancelScanMutationVariables, TContext> => {
+export const getCancelScanMutationOptions = <
+  TError = ErrorType<ApiError>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof cancelScan>>,
+    TError,
+    CancelScanMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof cancelScan>>,
+  TError,
+  CancelScanMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCancelScanMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
-const mutationKey = getCancelScanMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof cancelScan>>,
+    CancelScanMutationVariables
+  > = (props) => {
+    const { scanId } = props ?? {};
 
+    return cancelScan(scanId, requestOptions);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type CancelScanMutationResult = NonNullable<Awaited<ReturnType<typeof cancelScan>>>;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelScan>>, CancelScanMutationVariables> = (props) => {
-          const {scanId} = props ?? {};
+export type CancelScanMutationError = ErrorType<ApiError>;
+export type CancelScanMutationVariables = { scanId: string };
 
-          return  cancelScan(scanId,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CancelScanMutationResult = NonNullable<Awaited<ReturnType<typeof cancelScan>>>
-
-    export type CancelScanMutationError = ErrorType<ApiError>
-    export type CancelScanMutationVariables = {scanId: string}
-
-    /**
+/**
  * @summary Cancel one queued or running scan
  */
-export const useCancelScan = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelScan>>, TError,CancelScanMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof cancelScan>>,
-        TError,
-        CancelScanMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCancelScanMutationOptions(options), queryClient);
-    }
+export const useCancelScan = <TError = ErrorType<ApiError>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof cancelScan>>,
+      TError,
+      CancelScanMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof cancelScan>>,
+  TError,
+  CancelScanMutationVariables,
+  TContext
+> => {
+  return useMutation(getCancelScanMutationOptions(options), queryClient);
+};
 
-export const getGetScanReportUrl = (scanId: string,) => {
-
-
-
-
-  return `/api/scans/${scanId}/report`
-}
+export const getGetScanReportUrl = (scanId: string) => {
+  return `/api/scans/${scanId}/report`;
+};
 
 /**
  * @summary Recover a completed or partial scan report
  */
-export const getScanReport = async (scanId: string, options?: Parameters<typeof customFetch>[1]): Promise<ScanReport> => {
-
-  return customFetch<ScanReport>(getGetScanReportUrl(scanId),
-  {
+export const getScanReport = async (
+  scanId: string,
+  options?: Parameters<typeof customFetch>[1]
+): Promise<ScanReport> => {
+  return customFetch<ScanReport>(getGetScanReportUrl(scanId), {
     ...options,
-    method: 'GET'
+    method: 'GET',
+  });
+};
 
+export const getGetScanReportQueryKey = (scanId: string) => {
+  return [`/api/scans/${scanId}/report`] as const;
+};
 
+export const getGetScanReportQueryOptions = <
+  TData = Awaited<ReturnType<typeof getScanReport>>,
+  TError = ErrorType<ApiError>,
+>(
+  scanId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getScanReport>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
   }
-);}
-
-
-
-
-
-export const getGetScanReportQueryKey = (scanId: string,) => {
-    return [
-    `/api/scans/${scanId}/report`
-    ] as const;
-    }
-
-
-export const getGetScanReportQueryOptions = <TData = Awaited<ReturnType<typeof getScanReport>>, TError = ErrorType<ApiError>>(scanId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScanReport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getGetScanReportQueryKey(scanId);
 
-  const queryKey =  queryOptions?.queryKey ?? getGetScanReportQueryKey(scanId);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getScanReport>>> = ({ signal }) =>
+    getScanReport(scanId, { signal, ...requestOptions });
 
+  return {
+    queryKey,
+    queryFn,
+    enabled: scanId !== null && scanId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getScanReport>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
 
+export type GetScanReportQueryResult = NonNullable<Awaited<ReturnType<typeof getScanReport>>>;
+export type GetScanReportQueryError = ErrorType<ApiError>;
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getScanReport>>> = ({ signal }) => getScanReport(scanId, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: scanId !== null && scanId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getScanReport>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetScanReportQueryResult = NonNullable<Awaited<ReturnType<typeof getScanReport>>>
-export type GetScanReportQueryError = ErrorType<ApiError>
-
-
-export function useGetScanReport<TData = Awaited<ReturnType<typeof getScanReport>>, TError = ErrorType<ApiError>>(
- scanId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScanReport>>, TError, TData>> & Pick<
+export function useGetScanReport<
+  TData = Awaited<ReturnType<typeof getScanReport>>,
+  TError = ErrorType<ApiError>,
+>(
+  scanId: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getScanReport>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getScanReport>>,
           TError,
           Awaited<ReturnType<typeof getScanReport>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetScanReport<TData = Awaited<ReturnType<typeof getScanReport>>, TError = ErrorType<ApiError>>(
- scanId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScanReport>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetScanReport<
+  TData = Awaited<ReturnType<typeof getScanReport>>,
+  TError = ErrorType<ApiError>,
+>(
+  scanId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getScanReport>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getScanReport>>,
           TError,
           Awaited<ReturnType<typeof getScanReport>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetScanReport<TData = Awaited<ReturnType<typeof getScanReport>>, TError = ErrorType<ApiError>>(
- scanId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScanReport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetScanReport<
+  TData = Awaited<ReturnType<typeof getScanReport>>,
+  TError = ErrorType<ApiError>,
+>(
+  scanId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getScanReport>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
  * @summary Recover a completed or partial scan report
  */
 
-export function useGetScanReport<TData = Awaited<ReturnType<typeof getScanReport>>, TError = ErrorType<ApiError>>(
- scanId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getScanReport>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useGetScanReport<
+  TData = Awaited<ReturnType<typeof getScanReport>>,
+  TError = ErrorType<ApiError>,
+>(
+  scanId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getScanReport>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetScanReportQueryOptions(scanId, options);
 
-  const queryOptions = getGetScanReportQueryOptions(scanId,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-
-
-
-
-
-
-export const getStreamScanExplanationUrl = (scanId: string,) => {
-
-
-
-
-  return `/api/scans/${scanId}/explanation/stream`
-}
+export const getStreamScanExplanationUrl = (scanId: string) => {
+  return `/api/scans/${scanId}/explanation/stream`;
+};
 
 /**
  * Requires explicit session consent and a short-lived, browser-bound
@@ -739,15 +839,22 @@ export const getStreamScanExplanationUrl = (scanId: string,) => {
  * has no tools and cannot alter the deterministic report.
  * @summary Stream an optional explanation of a completed report
  */
-export const streamScanExplanation = async (scanId: string,
-    explanationConsentInput: ExplanationConsentInput, options?: Parameters<typeof customFetch>[1]): Promise<string> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const streamScanExplanation = async (
+  scanId: string,
+  explanationConsentInput: ExplanationConsentInput,
+  options?: Parameters<typeof customFetch>[1]
+): Promise<string> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string]
+        )
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -756,74 +863,88 @@ export const streamScanExplanation = async (scanId: string,
     }
     return headers;
   };
-return customFetch<string>(getStreamScanExplanationUrl(scanId),
-  {
+  return customFetch<string>(getStreamScanExplanationUrl(scanId), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(explanationConsentInput)
-  }
-);}
-
-
-
-
+    body: JSON.stringify(explanationConsentInput),
+  });
+};
 
 export const getStreamScanExplanationMutationKey = () => ['streamScanExplanation'] as const;
 
-export const getStreamScanExplanationMutationOptions = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof streamScanExplanation>>, TError,StreamScanExplanationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof streamScanExplanation>>, TError,StreamScanExplanationMutationVariables, TContext> => {
+export const getStreamScanExplanationMutationOptions = <
+  TError = ErrorType<ApiError>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof streamScanExplanation>>,
+    TError,
+    StreamScanExplanationMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof streamScanExplanation>>,
+  TError,
+  StreamScanExplanationMutationVariables,
+  TContext
+> => {
+  const mutationKey = getStreamScanExplanationMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
-const mutationKey = getStreamScanExplanationMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof streamScanExplanation>>,
+    StreamScanExplanationMutationVariables
+  > = (props) => {
+    const { scanId, data } = props ?? {};
 
+    return streamScanExplanation(scanId, data, requestOptions);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type StreamScanExplanationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof streamScanExplanation>>
+>;
+export type StreamScanExplanationMutationBody = BodyType<ExplanationConsentInput>;
+export type StreamScanExplanationMutationError = ErrorType<ApiError>;
+export type StreamScanExplanationMutationVariables = {
+  scanId: string;
+  data: BodyType<ExplanationConsentInput>;
+};
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof streamScanExplanation>>, StreamScanExplanationMutationVariables> = (props) => {
-          const {scanId,data} = props ?? {};
-
-          return  streamScanExplanation(scanId,data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type StreamScanExplanationMutationResult = NonNullable<Awaited<ReturnType<typeof streamScanExplanation>>>
-    export type StreamScanExplanationMutationBody = BodyType<ExplanationConsentInput>
-    export type StreamScanExplanationMutationError = ErrorType<ApiError>
-    export type StreamScanExplanationMutationVariables = {scanId: string;data: BodyType<ExplanationConsentInput>}
-
-    /**
+/**
  * @summary Stream an optional explanation of a completed report
  */
-export const useStreamScanExplanation = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof streamScanExplanation>>, TError,StreamScanExplanationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof streamScanExplanation>>,
-        TError,
-        StreamScanExplanationMutationVariables,
-        TContext
-      > => {
-      return useMutation(getStreamScanExplanationMutationOptions(options), queryClient);
-    }
+export const useStreamScanExplanation = <TError = ErrorType<ApiError>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof streamScanExplanation>>,
+      TError,
+      StreamScanExplanationMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof streamScanExplanation>>,
+  TError,
+  StreamScanExplanationMutationVariables,
+  TContext
+> => {
+  return useMutation(getStreamScanExplanationMutationOptions(options), queryClient);
+};
 
-export const getSpeakScanSummaryUrl = (scanId: string,) => {
-
-
-
-
-  return `/api/scans/${scanId}/explanation/speech`
-}
+export const getSpeakScanSummaryUrl = (scanId: string) => {
+  return `/api/scans/${scanId}/explanation/speech`;
+};
 
 /**
  * Requires explicit speech consent and the short-lived explanation token
@@ -831,15 +952,22 @@ export const getSpeakScanSummaryUrl = (scanId: string,) => {
  * Vultr. Audio is returned without caching and is not stored.
  * @summary Generate on-demand speech for an optional report summary
  */
-export const speakScanSummary = async (scanId: string,
-    speakSummaryInput: SpeakSummaryInput, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const speakScanSummary = async (
+  scanId: string,
+  speakSummaryInput: SpeakSummaryInput,
+  options?: Parameters<typeof customFetch>[1]
+): Promise<Blob> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string]
+        )
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -848,89 +976,109 @@ export const speakScanSummary = async (scanId: string,
     }
     return headers;
   };
-return customFetch<Blob>(getSpeakScanSummaryUrl(scanId),
-  {
+  return customFetch<Blob>(getSpeakScanSummaryUrl(scanId), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(speakSummaryInput)
-  }
-);}
-
-
-
-
+    body: JSON.stringify(speakSummaryInput),
+  });
+};
 
 export const getSpeakScanSummaryMutationKey = () => ['speakScanSummary'] as const;
 
-export const getSpeakScanSummaryMutationOptions = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof speakScanSummary>>, TError,SpeakScanSummaryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof speakScanSummary>>, TError,SpeakScanSummaryMutationVariables, TContext> => {
+export const getSpeakScanSummaryMutationOptions = <
+  TError = ErrorType<ApiError>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof speakScanSummary>>,
+    TError,
+    SpeakScanSummaryMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof speakScanSummary>>,
+  TError,
+  SpeakScanSummaryMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSpeakScanSummaryMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
-const mutationKey = getSpeakScanSummaryMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof speakScanSummary>>,
+    SpeakScanSummaryMutationVariables
+  > = (props) => {
+    const { scanId, data } = props ?? {};
 
+    return speakScanSummary(scanId, data, requestOptions);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type SpeakScanSummaryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof speakScanSummary>>
+>;
+export type SpeakScanSummaryMutationBody = BodyType<SpeakSummaryInput>;
+export type SpeakScanSummaryMutationError = ErrorType<ApiError>;
+export type SpeakScanSummaryMutationVariables = {
+  scanId: string;
+  data: BodyType<SpeakSummaryInput>;
+};
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof speakScanSummary>>, SpeakScanSummaryMutationVariables> = (props) => {
-          const {scanId,data} = props ?? {};
-
-          return  speakScanSummary(scanId,data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SpeakScanSummaryMutationResult = NonNullable<Awaited<ReturnType<typeof speakScanSummary>>>
-    export type SpeakScanSummaryMutationBody = BodyType<SpeakSummaryInput>
-    export type SpeakScanSummaryMutationError = ErrorType<ApiError>
-    export type SpeakScanSummaryMutationVariables = {scanId: string;data: BodyType<SpeakSummaryInput>}
-
-    /**
+/**
  * @summary Generate on-demand speech for an optional report summary
  */
-export const useSpeakScanSummary = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof speakScanSummary>>, TError,SpeakScanSummaryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof speakScanSummary>>,
-        TError,
-        SpeakScanSummaryMutationVariables,
-        TContext
-      > => {
-      return useMutation(getSpeakScanSummaryMutationOptions(options), queryClient);
-    }
+export const useSpeakScanSummary = <TError = ErrorType<ApiError>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof speakScanSummary>>,
+      TError,
+      SpeakScanSummaryMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof speakScanSummary>>,
+  TError,
+  SpeakScanSummaryMutationVariables,
+  TContext
+> => {
+  return useMutation(getSpeakScanSummaryMutationOptions(options), queryClient);
+};
 
-export const getCreateSelectedEmailLinkScanUrl = (scanId: string,
-    linkId: string,) => {
-
-
-
-
-  return `/api/scans/${scanId}/links/${linkId}`
-}
+export const getCreateSelectedEmailLinkScanUrl = (scanId: string, linkId: string) => {
+  return `/api/scans/${scanId}/links/${linkId}`;
+};
 
 /**
  * @summary Scan one selected email link after consent
  */
-export const createSelectedEmailLinkScan = async (scanId: string,
-    linkId: string,
-    linkScanConsent: LinkScanConsent, options?: Parameters<typeof customFetch>[1]): Promise<ScanAccepted> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const createSelectedEmailLinkScan = async (
+  scanId: string,
+  linkId: string,
+  linkScanConsent: LinkScanConsent,
+  options?: Parameters<typeof customFetch>[1]
+): Promise<ScanAccepted> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string]
+        )
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -939,74 +1087,90 @@ export const createSelectedEmailLinkScan = async (scanId: string,
     }
     return headers;
   };
-return customFetch<ScanAccepted>(getCreateSelectedEmailLinkScanUrl(scanId,linkId),
-  {
+  return customFetch<ScanAccepted>(getCreateSelectedEmailLinkScanUrl(scanId, linkId), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(linkScanConsent)
-  }
-);}
+    body: JSON.stringify(linkScanConsent),
+  });
+};
 
+export const getCreateSelectedEmailLinkScanMutationKey = () =>
+  ['createSelectedEmailLinkScan'] as const;
 
+export const getCreateSelectedEmailLinkScanMutationOptions = <
+  TError = ErrorType<ApiError>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createSelectedEmailLinkScan>>,
+    TError,
+    CreateSelectedEmailLinkScanMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createSelectedEmailLinkScan>>,
+  TError,
+  CreateSelectedEmailLinkScanMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreateSelectedEmailLinkScanMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createSelectedEmailLinkScan>>,
+    CreateSelectedEmailLinkScanMutationVariables
+  > = (props) => {
+    const { scanId, linkId, data } = props ?? {};
 
+    return createSelectedEmailLinkScan(scanId, linkId, data, requestOptions);
+  };
 
-export const getCreateSelectedEmailLinkScanMutationKey = () => ['createSelectedEmailLinkScan'] as const;
+  return { mutationFn, ...mutationOptions };
+};
 
-export const getCreateSelectedEmailLinkScanMutationOptions = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSelectedEmailLinkScan>>, TError,CreateSelectedEmailLinkScanMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof createSelectedEmailLinkScan>>, TError,CreateSelectedEmailLinkScanMutationVariables, TContext> => {
+export type CreateSelectedEmailLinkScanMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createSelectedEmailLinkScan>>
+>;
+export type CreateSelectedEmailLinkScanMutationBody = BodyType<LinkScanConsent>;
+export type CreateSelectedEmailLinkScanMutationError = ErrorType<ApiError>;
+export type CreateSelectedEmailLinkScanMutationVariables = {
+  scanId: string;
+  linkId: string;
+  data: BodyType<LinkScanConsent>;
+};
 
-const mutationKey = getCreateSelectedEmailLinkScanMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createSelectedEmailLinkScan>>, CreateSelectedEmailLinkScanMutationVariables> = (props) => {
-          const {scanId,linkId,data} = props ?? {};
-
-          return  createSelectedEmailLinkScan(scanId,linkId,data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CreateSelectedEmailLinkScanMutationResult = NonNullable<Awaited<ReturnType<typeof createSelectedEmailLinkScan>>>
-    export type CreateSelectedEmailLinkScanMutationBody = BodyType<LinkScanConsent>
-    export type CreateSelectedEmailLinkScanMutationError = ErrorType<ApiError>
-    export type CreateSelectedEmailLinkScanMutationVariables = {scanId: string;linkId: string;data: BodyType<LinkScanConsent>}
-
-    /**
+/**
  * @summary Scan one selected email link after consent
  */
-export const useCreateSelectedEmailLinkScan = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createSelectedEmailLinkScan>>, TError,CreateSelectedEmailLinkScanMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof createSelectedEmailLinkScan>>,
-        TError,
-        CreateSelectedEmailLinkScanMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCreateSelectedEmailLinkScanMutationOptions(options), queryClient);
-    }
+export const useCreateSelectedEmailLinkScan = <TError = ErrorType<ApiError>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createSelectedEmailLinkScan>>,
+      TError,
+      CreateSelectedEmailLinkScanMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof createSelectedEmailLinkScan>>,
+  TError,
+  CreateSelectedEmailLinkScanMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreateSelectedEmailLinkScanMutationOptions(options), queryClient);
+};
 
-export const getStreamScanEventsUrl = (scanId: string,) => {
-
-
-
-
-  return `/api/scans/${scanId}/events`
-}
+export const getStreamScanEventsUrl = (scanId: string) => {
+  return `/api/scans/${scanId}/events`;
+};
 
 /**
  * Server-Sent Events. Events are `progress` (ScanProgress), `completed` (ScanReport),
@@ -1014,104 +1178,126 @@ export const getStreamScanEventsUrl = (scanId: string,) => {
  * and is not retained server-side. EventSource is used by the client for this stream.
  * @summary Stream transient scan progress and final report
  */
-export const streamScanEvents = async (scanId: string, options?: Parameters<typeof customFetch>[1]): Promise<string> => {
-
-  return customFetch<string>(getStreamScanEventsUrl(scanId),
-  {
+export const streamScanEvents = async (
+  scanId: string,
+  options?: Parameters<typeof customFetch>[1]
+): Promise<string> => {
+  return customFetch<string>(getStreamScanEventsUrl(scanId), {
     ...options,
-    method: 'GET'
+    method: 'GET',
+  });
+};
 
+export const getStreamScanEventsQueryKey = (scanId: string) => {
+  return [`/api/scans/${scanId}/events`] as const;
+};
 
+export const getStreamScanEventsQueryOptions = <
+  TData = Awaited<ReturnType<typeof streamScanEvents>>,
+  TError = ErrorType<ApiError>,
+>(
+  scanId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof streamScanEvents>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
   }
-);}
-
-
-
-
-
-export const getStreamScanEventsQueryKey = (scanId: string,) => {
-    return [
-    `/api/scans/${scanId}/events`
-    ] as const;
-    }
-
-
-export const getStreamScanEventsQueryOptions = <TData = Awaited<ReturnType<typeof streamScanEvents>>, TError = ErrorType<ApiError>>(scanId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamScanEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getStreamScanEventsQueryKey(scanId);
 
-  const queryKey =  queryOptions?.queryKey ?? getStreamScanEventsQueryKey(scanId);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof streamScanEvents>>> = ({ signal }) =>
+    streamScanEvents(scanId, { signal, ...requestOptions });
 
+  return {
+    queryKey,
+    queryFn,
+    enabled: scanId !== null && scanId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof streamScanEvents>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
 
+export type StreamScanEventsQueryResult = NonNullable<Awaited<ReturnType<typeof streamScanEvents>>>;
+export type StreamScanEventsQueryError = ErrorType<ApiError>;
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof streamScanEvents>>> = ({ signal }) => streamScanEvents(scanId, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: scanId !== null && scanId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof streamScanEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type StreamScanEventsQueryResult = NonNullable<Awaited<ReturnType<typeof streamScanEvents>>>
-export type StreamScanEventsQueryError = ErrorType<ApiError>
-
-
-export function useStreamScanEvents<TData = Awaited<ReturnType<typeof streamScanEvents>>, TError = ErrorType<ApiError>>(
- scanId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamScanEvents>>, TError, TData>> & Pick<
+export function useStreamScanEvents<
+  TData = Awaited<ReturnType<typeof streamScanEvents>>,
+  TError = ErrorType<ApiError>,
+>(
+  scanId: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof streamScanEvents>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof streamScanEvents>>,
           TError,
           Awaited<ReturnType<typeof streamScanEvents>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useStreamScanEvents<TData = Awaited<ReturnType<typeof streamScanEvents>>, TError = ErrorType<ApiError>>(
- scanId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamScanEvents>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useStreamScanEvents<
+  TData = Awaited<ReturnType<typeof streamScanEvents>>,
+  TError = ErrorType<ApiError>,
+>(
+  scanId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof streamScanEvents>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof streamScanEvents>>,
           TError,
           Awaited<ReturnType<typeof streamScanEvents>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useStreamScanEvents<TData = Awaited<ReturnType<typeof streamScanEvents>>, TError = ErrorType<ApiError>>(
- scanId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamScanEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useStreamScanEvents<
+  TData = Awaited<ReturnType<typeof streamScanEvents>>,
+  TError = ErrorType<ApiError>,
+>(
+  scanId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof streamScanEvents>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
  * @summary Stream transient scan progress and final report
  */
 
-export function useStreamScanEvents<TData = Awaited<ReturnType<typeof streamScanEvents>>, TError = ErrorType<ApiError>>(
- scanId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamScanEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useStreamScanEvents<
+  TData = Awaited<ReturnType<typeof streamScanEvents>>,
+  TError = ErrorType<ApiError>,
+>(
+  scanId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof streamScanEvents>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getStreamScanEventsQueryOptions(scanId, options);
 
-  const queryOptions = getStreamScanEventsQueryOptions(scanId,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-
-
-
-
-
-
-export const getResolveAgentApprovalUrl = (scanId: string,
-    requestId: string,) => {
-
-
-
-
-  return `/api/scans/${scanId}/agent/approvals/${requestId}`
-}
+export const getResolveAgentApprovalUrl = (scanId: string, requestId: string) => {
+  return `/api/scans/${scanId}/agent/approvals/${requestId}`;
+};
 
 /**
  * Resolves one browser-bound, single-use approval request. The request
@@ -1122,16 +1308,23 @@ export const getResolveAgentApprovalUrl = (scanId: string,
  * the completed checks with a visible coverage limitation.
  * @summary Approve or decline one proposed agent action
  */
-export const resolveAgentApproval = async (scanId: string,
-    requestId: string,
-    agentApprovalDecisionInput: AgentApprovalDecisionInput, options?: Parameters<typeof customFetch>[1]): Promise<AgentApprovalResponse> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const resolveAgentApproval = async (
+  scanId: string,
+  requestId: string,
+  agentApprovalDecisionInput: AgentApprovalDecisionInput,
+  options?: Parameters<typeof customFetch>[1]
+): Promise<AgentApprovalResponse> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string]
+        )
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -1140,175 +1333,212 @@ export const resolveAgentApproval = async (scanId: string,
     }
     return headers;
   };
-return customFetch<AgentApprovalResponse>(getResolveAgentApprovalUrl(scanId,requestId),
-  {
+  return customFetch<AgentApprovalResponse>(getResolveAgentApprovalUrl(scanId, requestId), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(agentApprovalDecisionInput)
-  }
-);}
-
-
-
-
+    body: JSON.stringify(agentApprovalDecisionInput),
+  });
+};
 
 export const getResolveAgentApprovalMutationKey = () => ['resolveAgentApproval'] as const;
 
-export const getResolveAgentApprovalMutationOptions = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resolveAgentApproval>>, TError,ResolveAgentApprovalMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof resolveAgentApproval>>, TError,ResolveAgentApprovalMutationVariables, TContext> => {
+export const getResolveAgentApprovalMutationOptions = <
+  TError = ErrorType<ApiError>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof resolveAgentApproval>>,
+    TError,
+    ResolveAgentApprovalMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof resolveAgentApproval>>,
+  TError,
+  ResolveAgentApprovalMutationVariables,
+  TContext
+> => {
+  const mutationKey = getResolveAgentApprovalMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
-const mutationKey = getResolveAgentApprovalMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof resolveAgentApproval>>,
+    ResolveAgentApprovalMutationVariables
+  > = (props) => {
+    const { scanId, requestId, data } = props ?? {};
 
+    return resolveAgentApproval(scanId, requestId, data, requestOptions);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type ResolveAgentApprovalMutationResult = NonNullable<
+  Awaited<ReturnType<typeof resolveAgentApproval>>
+>;
+export type ResolveAgentApprovalMutationBody = BodyType<AgentApprovalDecisionInput>;
+export type ResolveAgentApprovalMutationError = ErrorType<ApiError>;
+export type ResolveAgentApprovalMutationVariables = {
+  scanId: string;
+  requestId: string;
+  data: BodyType<AgentApprovalDecisionInput>;
+};
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resolveAgentApproval>>, ResolveAgentApprovalMutationVariables> = (props) => {
-          const {scanId,requestId,data} = props ?? {};
-
-          return  resolveAgentApproval(scanId,requestId,data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ResolveAgentApprovalMutationResult = NonNullable<Awaited<ReturnType<typeof resolveAgentApproval>>>
-    export type ResolveAgentApprovalMutationBody = BodyType<AgentApprovalDecisionInput>
-    export type ResolveAgentApprovalMutationError = ErrorType<ApiError>
-    export type ResolveAgentApprovalMutationVariables = {scanId: string;requestId: string;data: BodyType<AgentApprovalDecisionInput>}
-
-    /**
+/**
  * @summary Approve or decline one proposed agent action
  */
-export const useResolveAgentApproval = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resolveAgentApproval>>, TError,ResolveAgentApprovalMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof resolveAgentApproval>>,
-        TError,
-        ResolveAgentApprovalMutationVariables,
-        TContext
-      > => {
-      return useMutation(getResolveAgentApprovalMutationOptions(options), queryClient);
-    }
+export const useResolveAgentApproval = <TError = ErrorType<ApiError>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof resolveAgentApproval>>,
+      TError,
+      ResolveAgentApprovalMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof resolveAgentApproval>>,
+  TError,
+  ResolveAgentApprovalMutationVariables,
+  TContext
+> => {
+  return useMutation(getResolveAgentApprovalMutationOptions(options), queryClient);
+};
 
 export const getGetAgentModelCatalogUrl = () => {
-
-
-
-
-  return `/api/agent/models`
-}
+  return '/api/agent/models';
+};
 
 /**
  * @summary List supported chat models for approval-gated agent proposals
  */
-export const getAgentModelCatalog = async ( options?: Parameters<typeof customFetch>[1]): Promise<AgentModelCatalog> => {
-
-  return customFetch<AgentModelCatalog>(getGetAgentModelCatalogUrl(),
-  {
+export const getAgentModelCatalog = async (
+  options?: Parameters<typeof customFetch>[1]
+): Promise<AgentModelCatalog> => {
+  return customFetch<AgentModelCatalog>(getGetAgentModelCatalogUrl(), {
     ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
+    method: 'GET',
+  });
+};
 
 export const getGetAgentModelCatalogQueryKey = () => {
-    return [
-    `/api/agent/models`
-    ] as const;
-    }
+  return ['/api/agent/models'] as const;
+};
 
+export const getGetAgentModelCatalogQueryOptions = <
+  TData = Awaited<ReturnType<typeof getAgentModelCatalog>>,
+  TError = ErrorType<ApiError>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAgentModelCatalog>>, TError, TData>>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-export const getGetAgentModelCatalogQueryOptions = <TData = Awaited<ReturnType<typeof getAgentModelCatalog>>, TError = ErrorType<ApiError>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAgentModelCatalog>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
-) => {
+  const queryKey = queryOptions?.queryKey ?? getGetAgentModelCatalogQueryKey();
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getAgentModelCatalog>>> = ({ signal }) =>
+    getAgentModelCatalog({ signal, ...requestOptions });
 
-  const queryKey =  queryOptions?.queryKey ?? getGetAgentModelCatalogQueryKey();
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getAgentModelCatalog>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
+export type GetAgentModelCatalogQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getAgentModelCatalog>>
+>;
+export type GetAgentModelCatalogQueryError = ErrorType<ApiError>;
 
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAgentModelCatalog>>> = ({ signal }) => getAgentModelCatalog({ signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAgentModelCatalog>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetAgentModelCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof getAgentModelCatalog>>>
-export type GetAgentModelCatalogQueryError = ErrorType<ApiError>
-
-
-export function useGetAgentModelCatalog<TData = Awaited<ReturnType<typeof getAgentModelCatalog>>, TError = ErrorType<ApiError>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAgentModelCatalog>>, TError, TData>> & Pick<
+export function useGetAgentModelCatalog<
+  TData = Awaited<ReturnType<typeof getAgentModelCatalog>>,
+  TError = ErrorType<ApiError>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getAgentModelCatalog>>, TError, TData>
+    > &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAgentModelCatalog>>,
           TError,
           Awaited<ReturnType<typeof getAgentModelCatalog>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetAgentModelCatalog<TData = Awaited<ReturnType<typeof getAgentModelCatalog>>, TError = ErrorType<ApiError>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAgentModelCatalog>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetAgentModelCatalog<
+  TData = Awaited<ReturnType<typeof getAgentModelCatalog>>,
+  TError = ErrorType<ApiError>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getAgentModelCatalog>>, TError, TData>
+    > &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAgentModelCatalog>>,
           TError,
           Awaited<ReturnType<typeof getAgentModelCatalog>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetAgentModelCatalog<TData = Awaited<ReturnType<typeof getAgentModelCatalog>>, TError = ErrorType<ApiError>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAgentModelCatalog>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetAgentModelCatalog<
+  TData = Awaited<ReturnType<typeof getAgentModelCatalog>>,
+  TError = ErrorType<ApiError>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getAgentModelCatalog>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
  * @summary List supported chat models for approval-gated agent proposals
  */
 
-export function useGetAgentModelCatalog<TData = Awaited<ReturnType<typeof getAgentModelCatalog>>, TError = ErrorType<ApiError>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAgentModelCatalog>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useGetAgentModelCatalog<
+  TData = Awaited<ReturnType<typeof getAgentModelCatalog>>,
+  TError = ErrorType<ApiError>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getAgentModelCatalog>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetAgentModelCatalogQueryOptions(options);
 
-  const queryOptions = getGetAgentModelCatalogQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
 
-
-
-
-
-
-
-export const getCreateAgentProposalUrl = (scanId: string,) => {
-
-
-
-
-  return `/api/scans/${scanId}/agent/proposals`
-}
+export const getCreateAgentProposalUrl = (scanId: string) => {
+  return `/api/scans/${scanId}/agent/proposals`;
+};
 
 /**
  * Requires a review-enabled scan that is paused before its report
@@ -1318,15 +1548,22 @@ export const getCreateAgentProposalUrl = (scanId: string,) => {
  * further step is available and the report is being finalized.
  * @summary Request one approval-gated follow-up proposal
  */
-export const createAgentProposal = async (scanId: string,
-    agentProposalTriggerInput: AgentProposalTriggerInput, options?: Parameters<typeof customFetch>[1]): Promise<AgentApprovalRequest> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+export const createAgentProposal = async (
+  scanId: string,
+  agentProposalTriggerInput: AgentProposalTriggerInput,
+  options?: Parameters<typeof customFetch>[1]
+): Promise<AgentApprovalRequest> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>
+  ): Record<string, string | readonly string[]> => {
     if (!h) return {};
     if (h instanceof Headers) return Object.fromEntries(h.entries());
     if (Symbol.iterator in h) {
       return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string]
+        )
       );
     }
     const headers: Record<string, string | readonly string[]> = {};
@@ -1335,241 +1572,305 @@ export const createAgentProposal = async (scanId: string,
     }
     return headers;
   };
-return customFetch<AgentApprovalRequest>(getCreateAgentProposalUrl(scanId),
-  {
+  return customFetch<AgentApprovalRequest>(getCreateAgentProposalUrl(scanId), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(agentProposalTriggerInput)
-  }
-);}
-
-
-
-
+    body: JSON.stringify(agentProposalTriggerInput),
+  });
+};
 
 export const getCreateAgentProposalMutationKey = () => ['createAgentProposal'] as const;
 
-export const getCreateAgentProposalMutationOptions = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAgentProposal>>, TError,CreateAgentProposalMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof createAgentProposal>>, TError,CreateAgentProposalMutationVariables, TContext> => {
+export const getCreateAgentProposalMutationOptions = <
+  TError = ErrorType<ApiError>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAgentProposal>>,
+    TError,
+    CreateAgentProposalMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createAgentProposal>>,
+  TError,
+  CreateAgentProposalMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreateAgentProposalMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
-const mutationKey = getCreateAgentProposalMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createAgentProposal>>,
+    CreateAgentProposalMutationVariables
+  > = (props) => {
+    const { scanId, data } = props ?? {};
 
+    return createAgentProposal(scanId, data, requestOptions);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type CreateAgentProposalMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createAgentProposal>>
+>;
+export type CreateAgentProposalMutationBody = BodyType<AgentProposalTriggerInput>;
+export type CreateAgentProposalMutationError = ErrorType<ApiError>;
+export type CreateAgentProposalMutationVariables = {
+  scanId: string;
+  data: BodyType<AgentProposalTriggerInput>;
+};
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAgentProposal>>, CreateAgentProposalMutationVariables> = (props) => {
-          const {scanId,data} = props ?? {};
-
-          return  createAgentProposal(scanId,data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CreateAgentProposalMutationResult = NonNullable<Awaited<ReturnType<typeof createAgentProposal>>>
-    export type CreateAgentProposalMutationBody = BodyType<AgentProposalTriggerInput>
-    export type CreateAgentProposalMutationError = ErrorType<ApiError>
-    export type CreateAgentProposalMutationVariables = {scanId: string;data: BodyType<AgentProposalTriggerInput>}
-
-    /**
+/**
  * @summary Request one approval-gated follow-up proposal
  */
-export const useCreateAgentProposal = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAgentProposal>>, TError,CreateAgentProposalMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof createAgentProposal>>,
-        TError,
-        CreateAgentProposalMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCreateAgentProposalMutationOptions(options), queryClient);
-    }
+export const useCreateAgentProposal = <TError = ErrorType<ApiError>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createAgentProposal>>,
+      TError,
+      CreateAgentProposalMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof createAgentProposal>>,
+  TError,
+  CreateAgentProposalMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreateAgentProposalMutationOptions(options), queryClient);
+};
 
-export const getCancelAgentApprovalsUrl = (scanId: string,) => {
-
-
-
-
-  return `/api/scans/${scanId}/agent/cancel`
-}
+export const getCancelAgentApprovalsUrl = (scanId: string) => {
+  return `/api/scans/${scanId}/agent/cancel`;
+};
 
 /**
  * Cancels pending approval prompts for this browser-bound scan. A paused review then publishes its report from the completed checks.
  * @summary Cancel pending agent approval requests
  */
-export const cancelAgentApprovals = async (scanId: string, options?: Parameters<typeof customFetch>[1]): Promise<AgentCancellationResponse> => {
-
-  return customFetch<AgentCancellationResponse>(getCancelAgentApprovalsUrl(scanId),
-  {
+export const cancelAgentApprovals = async (
+  scanId: string,
+  options?: Parameters<typeof customFetch>[1]
+): Promise<AgentCancellationResponse> => {
+  return customFetch<AgentCancellationResponse>(getCancelAgentApprovalsUrl(scanId), {
     ...options,
-    method: 'POST'
-
-
-  }
-);}
-
-
-
-
+    method: 'POST',
+  });
+};
 
 export const getCancelAgentApprovalsMutationKey = () => ['cancelAgentApprovals'] as const;
 
-export const getCancelAgentApprovalsMutationOptions = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelAgentApprovals>>, TError,CancelAgentApprovalsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof cancelAgentApprovals>>, TError,CancelAgentApprovalsMutationVariables, TContext> => {
+export const getCancelAgentApprovalsMutationOptions = <
+  TError = ErrorType<ApiError>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof cancelAgentApprovals>>,
+    TError,
+    CancelAgentApprovalsMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof cancelAgentApprovals>>,
+  TError,
+  CancelAgentApprovalsMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCancelAgentApprovalsMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
-const mutationKey = getCancelAgentApprovalsMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof cancelAgentApprovals>>,
+    CancelAgentApprovalsMutationVariables
+  > = (props) => {
+    const { scanId } = props ?? {};
 
+    return cancelAgentApprovals(scanId, requestOptions);
+  };
 
+  return { mutationFn, ...mutationOptions };
+};
 
+export type CancelAgentApprovalsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof cancelAgentApprovals>>
+>;
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelAgentApprovals>>, CancelAgentApprovalsMutationVariables> = (props) => {
-          const {scanId} = props ?? {};
+export type CancelAgentApprovalsMutationError = ErrorType<ApiError>;
+export type CancelAgentApprovalsMutationVariables = { scanId: string };
 
-          return  cancelAgentApprovals(scanId,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CancelAgentApprovalsMutationResult = NonNullable<Awaited<ReturnType<typeof cancelAgentApprovals>>>
-
-    export type CancelAgentApprovalsMutationError = ErrorType<ApiError>
-    export type CancelAgentApprovalsMutationVariables = {scanId: string}
-
-    /**
+/**
  * @summary Cancel pending agent approval requests
  */
-export const useCancelAgentApprovals = <TError = ErrorType<ApiError>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelAgentApprovals>>, TError,CancelAgentApprovalsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof cancelAgentApprovals>>,
-        TError,
-        CancelAgentApprovalsMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCancelAgentApprovalsMutationOptions(options), queryClient);
-    }
+export const useCancelAgentApprovals = <TError = ErrorType<ApiError>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof cancelAgentApprovals>>,
+      TError,
+      CancelAgentApprovalsMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseMutationResult<
+  Awaited<ReturnType<typeof cancelAgentApprovals>>,
+  TError,
+  CancelAgentApprovalsMutationVariables,
+  TContext
+> => {
+  return useMutation(getCancelAgentApprovalsMutationOptions(options), queryClient);
+};
 
-export const getStreamAgentApprovalEventsUrl = (scanId: string,) => {
-
-
-
-
-  return `/api/scans/${scanId}/agent/events`
-}
+export const getStreamAgentApprovalEventsUrl = (scanId: string) => {
+  return `/api/scans/${scanId}/agent/events`;
+};
 
 /**
  * Streams approval_required and approval_resolved events for this browser-bound scan.
  * @summary Stream browser-bound agent approval events
  */
-export const streamAgentApprovalEvents = async (scanId: string, options?: Parameters<typeof customFetch>[1]): Promise<string> => {
-
-  return customFetch<string>(getStreamAgentApprovalEventsUrl(scanId),
-  {
+export const streamAgentApprovalEvents = async (
+  scanId: string,
+  options?: Parameters<typeof customFetch>[1]
+): Promise<string> => {
+  return customFetch<string>(getStreamAgentApprovalEventsUrl(scanId), {
     ...options,
-    method: 'GET'
+    method: 'GET',
+  });
+};
 
+export const getStreamAgentApprovalEventsQueryKey = (scanId: string) => {
+  return [`/api/scans/${scanId}/agent/events`] as const;
+};
 
+export const getStreamAgentApprovalEventsQueryOptions = <
+  TData = Awaited<ReturnType<typeof streamAgentApprovalEvents>>,
+  TError = ErrorType<ApiError>,
+>(
+  scanId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof streamAgentApprovalEvents>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
   }
-);}
-
-
-
-
-
-export const getStreamAgentApprovalEventsQueryKey = (scanId: string,) => {
-    return [
-    `/api/scans/${scanId}/agent/events`
-    ] as const;
-    }
-
-
-export const getStreamAgentApprovalEventsQueryOptions = <TData = Awaited<ReturnType<typeof streamAgentApprovalEvents>>, TError = ErrorType<ApiError>>(scanId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamAgentApprovalEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
 ) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getStreamAgentApprovalEventsQueryKey(scanId);
 
-  const queryKey =  queryOptions?.queryKey ?? getStreamAgentApprovalEventsQueryKey(scanId);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof streamAgentApprovalEvents>>> = ({
+    signal,
+  }) => streamAgentApprovalEvents(scanId, { signal, ...requestOptions });
 
+  return {
+    queryKey,
+    queryFn,
+    enabled: scanId !== null && scanId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof streamAgentApprovalEvents>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
 
+export type StreamAgentApprovalEventsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof streamAgentApprovalEvents>>
+>;
+export type StreamAgentApprovalEventsQueryError = ErrorType<ApiError>;
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof streamAgentApprovalEvents>>> = ({ signal }) => streamAgentApprovalEvents(scanId, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: scanId !== null && scanId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof streamAgentApprovalEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type StreamAgentApprovalEventsQueryResult = NonNullable<Awaited<ReturnType<typeof streamAgentApprovalEvents>>>
-export type StreamAgentApprovalEventsQueryError = ErrorType<ApiError>
-
-
-export function useStreamAgentApprovalEvents<TData = Awaited<ReturnType<typeof streamAgentApprovalEvents>>, TError = ErrorType<ApiError>>(
- scanId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamAgentApprovalEvents>>, TError, TData>> & Pick<
+export function useStreamAgentApprovalEvents<
+  TData = Awaited<ReturnType<typeof streamAgentApprovalEvents>>,
+  TError = ErrorType<ApiError>,
+>(
+  scanId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof streamAgentApprovalEvents>>, TError, TData>
+    > &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof streamAgentApprovalEvents>>,
           TError,
           Awaited<ReturnType<typeof streamAgentApprovalEvents>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useStreamAgentApprovalEvents<TData = Awaited<ReturnType<typeof streamAgentApprovalEvents>>, TError = ErrorType<ApiError>>(
- scanId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamAgentApprovalEvents>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useStreamAgentApprovalEvents<
+  TData = Awaited<ReturnType<typeof streamAgentApprovalEvents>>,
+  TError = ErrorType<ApiError>,
+>(
+  scanId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof streamAgentApprovalEvents>>, TError, TData>
+    > &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof streamAgentApprovalEvents>>,
           TError,
           Awaited<ReturnType<typeof streamAgentApprovalEvents>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useStreamAgentApprovalEvents<TData = Awaited<ReturnType<typeof streamAgentApprovalEvents>>, TError = ErrorType<ApiError>>(
- scanId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamAgentApprovalEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useStreamAgentApprovalEvents<
+  TData = Awaited<ReturnType<typeof streamAgentApprovalEvents>>,
+  TError = ErrorType<ApiError>,
+>(
+  scanId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof streamAgentApprovalEvents>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
  * @summary Stream browser-bound agent approval events
  */
 
-export function useStreamAgentApprovalEvents<TData = Awaited<ReturnType<typeof streamAgentApprovalEvents>>, TError = ErrorType<ApiError>>(
- scanId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof streamAgentApprovalEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useStreamAgentApprovalEvents<
+  TData = Awaited<ReturnType<typeof streamAgentApprovalEvents>>,
+  TError = ErrorType<ApiError>,
+>(
+  scanId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof streamAgentApprovalEvents>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getStreamAgentApprovalEventsQueryOptions(scanId, options);
 
-  const queryOptions = getStreamAgentApprovalEventsQueryOptions(scanId,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
-
-
-
-
-
-
-

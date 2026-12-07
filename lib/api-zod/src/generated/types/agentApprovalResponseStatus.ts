@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AgentApprovalResponseStatus = typeof AgentApprovalResponseStatus[keyof typeof AgentApprovalResponseStatus];
-
+export type AgentApprovalResponseStatus =
+  (typeof AgentApprovalResponseStatus)[keyof typeof AgentApprovalResponseStatus];
 
 export const AgentApprovalResponseStatus = {
   approved: 'approved',

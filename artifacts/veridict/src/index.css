@@ -1,5 +1,5 @@
-@import 'tailwindcss';
-@import 'tw-animate-css';
+@import "tailwindcss";
+@import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
@@ -121,21 +121,16 @@
   --radius: 0.625rem;
   --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0); /*replace with H S L */
   --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0); /*replace with H S L */
-  --shadow-sm:
-    0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow:
-    0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-md:
-    0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 2px 4px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-lg:
-    0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 4px 6px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-xl:
-    0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 8px 10px -1px hsl(202.8169 89.1213% 53.1373% / 0);
+  --shadow-sm: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0), 0px 1px 2px -1px
+    hsl(202.8169 89.1213% 53.1373% / 0);
+  --shadow: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0), 0px 1px 2px -1px
+    hsl(202.8169 89.1213% 53.1373% / 0);
+  --shadow-md: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0), 0px 2px 4px -1px
+    hsl(202.8169 89.1213% 53.1373% / 0);
+  --shadow-lg: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0), 0px 4px 6px -1px
+    hsl(202.8169 89.1213% 53.1373% / 0);
+  --shadow-xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0), 0px 8px 10px -1px
+    hsl(202.8169 89.1213% 53.1373% / 0);
   --shadow-2xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
@@ -145,50 +140,50 @@
   /* Fallback for older browsers */
   --sidebar-primary-border: hsl(var(--sidebar-primary));
   --sidebar-primary-border: hsl(
-    from hsl(var(--sidebar-primary)) h s
-      calc(l + var(--opaque-button-border-intensity)) / alpha
+    from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) /
+    alpha
   );
 
   /* Fallback for older browsers */
   --sidebar-accent-border: hsl(var(--sidebar-accent));
   --sidebar-accent-border: hsl(
-    from hsl(var(--sidebar-accent)) h s
-      calc(l + var(--opaque-button-border-intensity)) / alpha
+    from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) /
+    alpha
   );
 
   /* Fallback for older browsers */
   --primary-border: hsl(var(--primary));
   --primary-border: hsl(
-    from hsl(var(--primary)) h s
-      calc(l + var(--opaque-button-border-intensity)) / alpha
+    from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) /
+    alpha
   );
 
   /* Fallback for older browsers */
   --secondary-border: hsl(var(--secondary));
   --secondary-border: hsl(
-    from hsl(var(--secondary)) h s
-      calc(l + var(--opaque-button-border-intensity)) / alpha
+    from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) /
+    alpha
   );
 
   /* Fallback for older browsers */
   --muted-border: hsl(var(--muted));
   --muted-border: hsl(
     from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) /
-      alpha
+    alpha
   );
 
   /* Fallback for older browsers */
   --accent-border: hsl(var(--accent));
   --accent-border: hsl(
-    from hsl(var(--accent)) h s
-      calc(l + var(--opaque-button-border-intensity)) / alpha
+    from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) /
+    alpha
   );
 
   /* Fallback for older browsers */
   --destructive-border: hsl(var(--destructive));
   --destructive-border: hsl(
-    from hsl(var(--destructive)) h s
-      calc(l + var(--opaque-button-border-intensity)) / alpha
+    from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) /
+    alpha
   );
 }
 .dark {
@@ -238,21 +233,16 @@
 
   --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0);
   --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-sm:
-    0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow:
-    0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-md:
-    0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 2px 4px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-lg:
-    0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 4px 6px -1px hsl(202.8169 89.1213% 53.1373% / 0);
-  --shadow-xl:
-    0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0),
-    0px 8px 10px -1px hsl(202.8169 89.1213% 53.1373% / 0);
+  --shadow-sm: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0), 0px 1px 2px -1px
+    hsl(202.8169 89.1213% 53.1373% / 0);
+  --shadow: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0), 0px 1px 2px -1px
+    hsl(202.8169 89.1213% 53.1373% / 0);
+  --shadow-md: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0), 0px 2px 4px -1px
+    hsl(202.8169 89.1213% 53.1373% / 0);
+  --shadow-lg: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0), 0px 4px 6px -1px
+    hsl(202.8169 89.1213% 53.1373% / 0);
+  --shadow-xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0), 0px 8px 10px -1px
+    hsl(202.8169 89.1213% 53.1373% / 0);
   --shadow-2xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0);
 }
 
@@ -288,7 +278,7 @@
  */
 @layer utilities {
   /* Hide ugly search cancel button in Chrome until we can style it properly */
-  input[type='search']::-webkit-search-cancel-button {
+  input[type="search"]::-webkit-search-cancel-button {
     @apply hidden;
   }
 
@@ -316,7 +306,7 @@
    */
   .toggle-elevate::before,
   .toggle-elevate-2::before {
-    content: '';
+    content: "";
     pointer-events: none;
     position: absolute;
     inset: 0px;
@@ -348,7 +338,7 @@
   .active-elevate:not(.no-default-active-elevate)::after,
   .hover-elevate-2:not(.no-default-hover-elevate)::after,
   .active-elevate-2:not(.no-default-active-elevate)::after {
-    content: '';
+    content: "";
     pointer-events: none;
     position: absolute;
     inset: 0px;
@@ -379,45 +369,140 @@
 }
 
 @keyframes hero-appear {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
-.hero-appear { opacity: 0; animation: hero-appear 0.5s ease-out forwards; }
-.hero-delay-100 { animation-delay: 100ms; }
-.hero-delay-300 { animation-delay: 300ms; }
-.hero-delay-700 { animation-delay: 700ms; }
-.tagline-decrypt { display: block; position: relative; isolation: isolate; }
-.tagline-character { display: inline-block; position: relative; }
-.tagline-scramble { position: absolute; inset: 0; overflow: hidden; }
-.search-send-icon { mix-blend-mode: multiply; }
-.tagline-reveal { display: block; }
-.hero-glow-top { z-index: 0; }
-.hero-glow-outer, .hero-glow-inner {
-  position: absolute; left: 50%; border-radius: 50%; translate: -50% 0;
-  opacity: 0; animation: hero-appear-zoom 0.5s ease-out 1s forwards;
+.hero-appear {
+  opacity: 0;
+  animation: hero-appear 0.5s ease-out forwards;
+}
+.hero-delay-100 {
+  animation-delay: 100ms;
+}
+.hero-delay-300 {
+  animation-delay: 300ms;
+}
+.hero-delay-700 {
+  animation-delay: 700ms;
+}
+.tagline-decrypt {
+  display: block;
+  position: relative;
+  isolation: isolate;
+}
+.tagline-character {
+  display: inline-block;
+  position: relative;
+}
+.tagline-scramble {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.search-send-icon {
+  mix-blend-mode: multiply;
+}
+.tagline-reveal {
+  display: block;
+}
+.hero-glow-top {
+  z-index: 0;
+}
+.hero-glow-outer,
+.hero-glow-inner {
+  position: absolute;
+  left: 50%;
+  border-radius: 50%;
+  translate: -50% 0;
+  opacity: 0;
+  animation: hero-appear-zoom 0.5s ease-out 1s forwards;
 }
 .hero-glow-outer {
-  height: 256px; width: 60%; scale: 2.5;
-  background: radial-gradient(ellipse at center, hsl(var(--primary) / 0.5) 10%, hsl(var(--primary) / 0) 60%);
+  height: 256px;
+  width: 60%;
+  scale: 2.5;
+  background: radial-gradient(
+    ellipse at center,
+    hsl(var(--primary) / 0.5) 10%,
+    hsl(var(--primary) / 0) 60%
+  );
 }
 .hero-glow-inner {
-  height: 128px; width: 40%; scale: 2;
-  background: radial-gradient(ellipse at center, hsl(var(--primary) / 0.3) 10%, hsl(var(--primary) / 0) 60%);
+  height: 128px;
+  width: 40%;
+  scale: 2;
+  background: radial-gradient(
+    ellipse at center,
+    hsl(var(--primary) / 0.3) 10%,
+    hsl(var(--primary) / 0) 60%
+  );
 }
-@media (min-width: 640px) { .hero-glow-outer { height: 512px; } .hero-glow-inner { height: 256px; } }
-@keyframes hero-appear-zoom { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+@media (min-width: 640px) {
+  .hero-glow-outer {
+    height: 512px;
+  }
+  .hero-glow-inner {
+    height: 256px;
+  }
+}
+@keyframes hero-appear-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
 .hero-collapse {
-  grid-template-rows: 1fr; opacity: 1;
+  grid-template-rows: 1fr;
+  opacity: 1;
   transition: grid-template-rows 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
 }
-.hero-collapse.hero-collapsed { grid-template-rows: 0fr; opacity: 0; }
-.shell-stage { transition: box-shadow 0.7s ease; }
-.shell-preview { box-shadow: 0 30px 80px -30px hsl(var(--foreground) / 0.35); }
-.workspace-enter { animation: workspace-enter 0.7s ease-out both; }
-@keyframes workspace-enter { from { opacity: 0; } to { opacity: 1; } }
+.hero-collapse.hero-collapsed {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.shell-stage {
+  transition: box-shadow 0.7s ease;
+}
+.shell-preview {
+  box-shadow: 0 30px 80px -30px hsl(var(--foreground) / 0.35);
+}
+.workspace-enter {
+  animation: workspace-enter 0.7s ease-out both;
+}
+@keyframes workspace-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .workspace-enter { animation: none; }
-  .hero-appear { animation: none; opacity: 1; }
-  .shell-stage, .hero-collapse, [data-testid='hero'], [data-testid='hero'] h1, [data-testid='hero'] p { transition: none; }
-  .hero-glow-outer, .hero-glow-inner { animation: none; opacity: 1; }
+  .workspace-enter {
+    animation: none;
+  }
+  .hero-appear {
+    animation: none;
+    opacity: 1;
+  }
+  .shell-stage,
+  .hero-collapse,
+  [data-testid="hero"],
+  [data-testid="hero"] h1,
+  [data-testid="hero"] p {
+    transition: none;
+  }
+  .hero-glow-outer,
+  .hero-glow-inner {
+    animation: none;
+    opacity: 1;
+  }
 }

@@ -6,8 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ScanSnapshotStatus = typeof ScanSnapshotStatus[keyof typeof ScanSnapshotStatus];
-
+export type ScanSnapshotStatus = (typeof ScanSnapshotStatus)[keyof typeof ScanSnapshotStatus];
 
 export const ScanSnapshotStatus = {
   queued: 'queued',

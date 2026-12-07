@@ -19,9 +19,9 @@ export interface ScanFinding {
   strength: ScanFindingStrength;
   source: ScanFindingSource;
   /**
-     * @maxLength 300
-     * @nullable
-     */
+   * @maxLength 300
+   * @nullable
+   */
   sanitizedObservedValue?: string | null;
   /** @items.maxLength 200 */
   limitations?: string[];

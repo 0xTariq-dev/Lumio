@@ -11,7 +11,7 @@ export const SCAN_LIMITS = {
  * fail closed.
  */
 export function areScanQuotaLimitsEnabled(
-  value: string | undefined = process.env.SCAN_QUOTA_LIMITS_ENABLED,
+  value: string | undefined = process.env.SCAN_QUOTA_LIMITS_ENABLED
 ): boolean {
-  return value?.trim().toLowerCase() !== "false";
+  return value?.trim().toLowerCase() !== 'false';
 }

@@ -9,14 +9,14 @@
 export interface SpeakSummaryInput {
   consent: true;
   /**
-     * @minLength 1
-     * @maxLength 12000
-     */
+   * @minLength 1
+   * @maxLength 12000
+   */
   explanationToken: string;
   /**
-     * Completed optional summary; sensitive values are redacted before speech generation.
-     * @minLength 1
-     * @maxLength 1400
-     */
+   * Completed optional summary; sensitive values are redacted before speech generation.
+   * @minLength 1
+   * @maxLength 1400
+   */
   summary: string;
 }

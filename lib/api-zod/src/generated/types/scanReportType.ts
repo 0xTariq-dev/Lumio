@@ -6,8 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ScanReportType = typeof ScanReportType[keyof typeof ScanReportType];
-
+export type ScanReportType = (typeof ScanReportType)[keyof typeof ScanReportType];
 
 export const ScanReportType = {
   url: 'url',

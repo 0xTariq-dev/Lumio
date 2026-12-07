@@ -9,13 +9,13 @@
 export interface ExplanationConsentInput {
   consent: true;
   /**
-     * @minLength 1
-     * @maxLength 12000
-     */
+   * @minLength 1
+   * @maxLength 12000
+   */
   explanationToken: string;
   /**
-     * Optional user context. Common URLs, hosts, contact details, and credential patterns are redacted before inference.
-     * @maxLength 1200
-     */
+   * Optional user context. Common URLs, hosts, contact details, and credential patterns are redacted before inference.
+   * @maxLength 1200
+   */
   userMessage?: string;
 }

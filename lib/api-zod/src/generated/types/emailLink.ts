@@ -11,9 +11,9 @@ export interface EmailLink {
   /** @maxLength 200 */
   anchorText: string;
   /**
-     * Sanitized display URL with query values and fragments redacted.
-     * @maxLength 300
-     */
+   * Sanitized display URL with query values and fragments redacted.
+   * @maxLength 300
+   */
   displayUrl: string;
   /** @maxLength 253 */
   targetHost: string;

@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AgentActionResultStatus = typeof AgentActionResultStatus[keyof typeof AgentActionResultStatus];
-
+export type AgentActionResultStatus =
+  (typeof AgentActionResultStatus)[keyof typeof AgentActionResultStatus];
 
 export const AgentActionResultStatus = {
   running: 'running',

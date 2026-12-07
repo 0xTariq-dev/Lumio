@@ -6,8 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ScanPlanStepId = typeof ScanPlanStepId[keyof typeof ScanPlanStepId];
-
+export type ScanPlanStepId = (typeof ScanPlanStepId)[keyof typeof ScanPlanStepId];
 
 export const ScanPlanStepId = {
   consent_target: 'consent_target',

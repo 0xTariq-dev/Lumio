@@ -6,8 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ScanProgressStage = typeof ScanProgressStage[keyof typeof ScanProgressStage];
-
+export type ScanProgressStage = (typeof ScanProgressStage)[keyof typeof ScanProgressStage];
 
 export const ScanProgressStage = {
   validating: 'validating',
