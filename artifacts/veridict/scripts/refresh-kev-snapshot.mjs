@@ -7,7 +7,7 @@ const CISA_KEV_URL =
 const NVD_CVE_URL = 'https://services.nvd.nist.gov/rest/json/cves/2.0';
 const OUTPUT_PATH = resolve(
   dirname(fileURLToPath(import.meta.url)),
-  '../src/lib/kev-snapshot.json',
+  '../src/lib/kev-snapshot.json'
 );
 const REQUEST_TIMEOUT_MS = 20_000;
 const NO_KEY_DELAY_MS = 6_500;
@@ -19,8 +19,12 @@ function isAllowedVendorAdvisoryUrl(value) {
     const parsed = new URL(value);
     if (parsed.protocol !== 'https:') return false;
     if (parsed.hostname === 'wordpress.org') return true;
-    return parsed.hostname === 'github.com' &&
-      /^\/WordPress\/wordpress-develop\/security\/advisories\/[A-Za-z0-9-]+\/?$/.test(parsed.pathname);
+    return (
+      parsed.hostname === 'github.com' &&
+      /^\/WordPress\/wordpress-develop\/security\/advisories\/[A-Za-z0-9-]+\/?$/.test(
+        parsed.pathname
+      )
+    );
   } catch {
     return false;
   }
@@ -61,14 +65,20 @@ function versionRanges(cve) {
         if (version.lessThan) range.lessThan = version.lessThan;
         else if (version.lessThanOrEqual) range.through = version.lessThanOrEqual;
         else range.through = range.from;
-        if (/^\d+\.\d+\.\d+$/.test(range.from) &&
-            (range.through ? /^\d+\.\d+\.\d+$/.test(range.through) : /^\d+\.\d+\.\d+$/.test(range.lessThan))) {
+        if (
+          /^\d+\.\d+\.\d+$/.test(range.from) &&
+          (range.through
+            ? /^\d+\.\d+\.\d+$/.test(range.through)
+            : /^\d+\.\d+\.\d+$/.test(range.lessThan))
+        ) {
           ranges.push(range);
         }
       }
     }
   }
-  const unique = new Map(ranges.map((range) => [`${range.from}|${range.through ?? ''}|${range.lessThan ?? ''}`, range]));
+  const unique = new Map(
+    ranges.map((range) => [`${range.from}|${range.through ?? ''}|${range.lessThan ?? ''}`, range])
+  );
   return [...unique.values()];
 }
 
@@ -77,13 +87,12 @@ function vendorAdvisory(cisaEntry, cve) {
     .filter((item) => Array.isArray(item.tags) && item.tags.includes('Vendor Advisory'))
     .map((item) => item.url)
     .filter(isAllowedVendorAdvisoryUrl);
-  const cisaNotes = String(cisaEntry.notes ?? '')
-    .match(/https:\/\/[^\s;,"<>]+/g) ?? [];
-  const preferred = [
-    ...references,
-    ...cisaNotes.filter(isAllowedVendorAdvisoryUrl),
-  ];
-  return preferred.find(isAllowedVendorAdvisoryUrl) ?? `https://nvd.nist.gov/vuln/detail/${cisaEntry.cveID}`;
+  const cisaNotes = String(cisaEntry.notes ?? '').match(/https:\/\/[^\s;,"<>]+/g) ?? [];
+  const preferred = [...references, ...cisaNotes.filter(isAllowedVendorAdvisoryUrl)];
+  return (
+    preferred.find(isAllowedVendorAdvisoryUrl) ??
+    `https://nvd.nist.gov/vuln/detail/${cisaEntry.cveID}`
+  );
 }
 
 function releaseReference(notes) {
@@ -93,9 +102,10 @@ function releaseReference(notes) {
 }
 
 async function nvdRecord(cveId, index) {
-  if (index > 0) await new Promise((resolveDelay) =>
-    setTimeout(resolveDelay, NVD_API_KEY ? 500 : NO_KEY_DELAY_MS),
-  );
+  if (index > 0)
+    await new Promise((resolveDelay) =>
+      setTimeout(resolveDelay, NVD_API_KEY ? 500 : NO_KEY_DELAY_MS)
+    );
   const headers = NVD_API_KEY ? { apiKey: NVD_API_KEY } : {};
   const url = new URL(NVD_CVE_URL);
   url.searchParams.set('cveId', cveId);
@@ -113,15 +123,19 @@ function entryFromSources(cisaEntry, cve) {
   if (!description || affectedRanges.length === 0) {
     throw new Error(`Required NVD description or affected ranges are missing for ${cve.id}`);
   }
-  const boundaries = [...new Set(affectedRanges.map((range) => range.lessThan).filter(Boolean))].sort();
+  const boundaries = [
+    ...new Set(affectedRanges.map((range) => range.lessThan).filter(Boolean)),
+  ].sort();
   const cveRecordUrl = `https://nvd.nist.gov/vuln/detail/${cve.id}`;
   const cisaUrl = `https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=${encodeURIComponent(cve.id)}`;
   const release = releaseReference(cisaEntry.notes);
-  const fixedVersion = [
-    release ? `Vendor release reference: ${release}` : '',
-    boundaries.length ? `NVD unaffected-range boundaries: ${boundaries.join(', ')}` : '',
-  ].filter(Boolean).join('; ') ||
-    'No single fixed release is listed; consult the vendor advisory.';
+  const fixedVersion =
+    [
+      release ? `Vendor release reference: ${release}` : '',
+      boundaries.length ? `NVD unaffected-range boundaries: ${boundaries.join(', ')}` : '',
+    ]
+      .filter(Boolean)
+      .join('; ') || 'No single fixed release is listed; consult the vendor advisory.';
   return {
     cveId: cve.id,
     product: 'WordPress',
@@ -130,7 +144,8 @@ function entryFromSources(cisaEntry, cve) {
     kevStatus: 'Listed in CISA Known Exploited Vulnerabilities Catalog',
     kevDate: cisaEntry.dateAdded,
     fixedVersion,
-    branchNote: 'Version fingerprints cannot reveal vendor backports. This is possible, unverified context; confirm the installed branch with the vendor.',
+    branchNote:
+      'Version fingerprints cannot reveal vendor backports. This is possible, unverified context; confirm the installed branch with the vendor.',
     cisaUrl,
     cveRecordUrl,
     vendorAdvisoryUrl: vendorAdvisory(cisaEntry, cve),
@@ -163,10 +178,14 @@ async function main() {
   const temporaryPath = `${OUTPUT_PATH}.tmp`;
   await writeFile(temporaryPath, serialized, { mode: 0o644 });
   await rename(temporaryPath, OUTPUT_PATH);
-  process.stdout.write(`Updated local KEV snapshot: ${entries.length} WordPress Core entries; CISA feed ${catalog.dateReleased}.\n`);
+  process.stdout.write(
+    `Updated local KEV snapshot: ${entries.length} WordPress Core entries; CISA feed ${catalog.dateReleased}.\n`
+  );
 }
 
 main().catch((error) => {
-  process.stderr.write(`KEV refresh failed: ${error instanceof Error ? error.message : 'unknown error'}\n`);
+  process.stderr.write(
+    `KEV refresh failed: ${error instanceof Error ? error.message : 'unknown error'}\n`
+  );
   process.exitCode = 1;
 });
