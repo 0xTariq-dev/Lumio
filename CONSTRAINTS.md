@@ -23,17 +23,16 @@ Last reviewed: 2026-12-05 by @0xTariq-dev
 | Lint | Zero errors from our config | Install Biome and wire up the lint script |
 | Coverage | Changed lines ≥ current baseline | Install Vitest and its coverage provider, establish a baseline, and wire up a changed-line check in CI. Current Vitest coverage is report-only |
 
-## Enforced with numbers (need external tools)
+## Planned checks with external tools
 
-| Dimension | Rule | Checked by | Runs at |
-|-----------|------|-----------|---------|
+| Dimension | Rule | Proposed command | Intended checkpoint |
+|-----------|------|------------------|---------------------|
 | Secrets | No secrets in source | `gitleaks detect --redact` | every edit |
 | Security: code | No high findings | `semgrep scan --config p/default --config p/owasp-top-ten` | CI |
 | Security: deps | Nothing at high or above | `osv-scanner scan source -r .` | CI |
 | Accessibility | Zero critical or serious | `axe $PREVIEW_URL --tags wcag2a,wcag2aa,wcag21aa` | preview deploy |
 
-Every row names the command that produces the verdict. A dimension with a
-number and no command in this column is an aspiration, not a constraint.
+These checks are pending installation and integration at the listed checkpoints.
 
 ## Measured, not yet enforced
 
