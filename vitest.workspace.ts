@@ -11,10 +11,7 @@ export default defineWorkspace([
       ...defaults,
       name: 'workspace',
       include: [testFiles],
-      exclude: [
-        ...configDefaults.exclude,
-        ...apps.map((app) => `artifacts/${app}/**`),
-      ],
+      exclude: [...configDefaults.exclude, ...apps.map((app) => `artifacts/${app}/**`)],
     },
   },
   ...apps.map((app) => ({
