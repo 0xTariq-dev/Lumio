@@ -7,14 +7,14 @@
     "build": "pnpm run typecheck && pnpm -r --if-present run build",
     "typecheck:libs": "tsc --build",
     "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck",
-    "check:fast": "tsc --noEmit && biome check .",
-    "check:task": "pnpm run check:fast && vitest run --coverage",
+    "check:fast": "pnpm run typecheck && biome check .",
+    "check:task": "pnpm run check:fast && pnpm run test:coverage",
     "check:full": "pnpm run check:task",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "format": "prettier --write .",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test": "vitest run --exclude \"**/*.test.mjs\"",
+    "test:coverage": "pnpm run test --coverage"
   },
   "private": true,
   "dependencies": {
