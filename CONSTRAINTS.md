@@ -21,7 +21,7 @@ Last reviewed: 2026-12-05 by @0xTariq-dev
 | Dimension | Rule | What is needed |
 |-----------|------|----------------|
 | Lint | Zero errors from our config | Install Biome and wire up the lint script |
-| Coverage | Changed lines ≥ current baseline | Install Vitest and its coverage provider, establish a baseline, and wire up a changed-line check in CI |
+| Coverage | Changed lines ≥ current baseline | Install Vitest and its coverage provider, establish a baseline, and wire up a changed-line check in CI. Current Vitest coverage is report-only |
 
 ## Enforced with numbers (need external tools)
 
@@ -44,8 +44,3 @@ number and no command in this column is an aspiration, not a constraint.
 | LCP | TBD | must not exceed |
 | CLS | TBD | must not exceed |
 
-## Exceptions
-
-| ID | Rule | Path | Reason | Owner | Expires |
-|----|------|------|--------|-------|---------|
-| W1 | `no-explicit-any` | `src/legacy/**` | Rewrite tracked in ENG-441 | @0xTariq-dev | 2027-03-05 |
