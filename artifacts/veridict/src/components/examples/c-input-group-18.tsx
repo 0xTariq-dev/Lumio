@@ -401,6 +401,7 @@ export function CInputGroup18({
               </label>
               <input
                 id="attachment-url"
+                autoFocus
                 type="text"
                 inputMode="url"
                 autoComplete="url"
