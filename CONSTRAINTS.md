@@ -10,11 +10,11 @@ Last reviewed: 2026-12-05 by @0xTariq-dev
 - No secrets in source
 - This file does not get weakened to make a change pass
 
-## Enforced with numbers (installed & working)
+## Available checks
 
 | Dimension | Rule | Checked by | Runs at |
 |-----------|------|-----------|---------|
-| Types | Zero type errors | `pnpm run typecheck` | every edit |
+| Types | Zero type errors | `pnpm run typecheck` | On demand |
 
 ## Pending enforcement
 
