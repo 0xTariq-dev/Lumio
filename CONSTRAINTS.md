@@ -14,9 +14,14 @@ Last reviewed: 2026-12-05 by @0xTariq-dev
 
 | Dimension | Rule | Checked by | Runs at |
 |-----------|------|-----------|---------|
-| Types | Zero type errors | `tsc --noEmit` | every edit |
-| Lint | Zero errors from our config | `biome check` | every edit |
-| Coverage | Changed lines ≥ current baseline | `vitest run --coverage` + git diff | task end, CI |
+| Types | Zero type errors | `pnpm run typecheck` | every edit |
+
+## Pending enforcement
+
+| Dimension | Rule | What is needed |
+|-----------|------|----------------|
+| Lint | Zero errors from our config | Install Biome and wire up the lint script |
+| Coverage | Changed lines ≥ current baseline | Install Vitest and its coverage provider, establish a baseline, and wire up a changed-line check in CI |
 
 ## Enforced with numbers (need external tools)
 
