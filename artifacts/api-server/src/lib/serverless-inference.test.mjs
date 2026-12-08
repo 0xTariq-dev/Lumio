@@ -46,12 +46,12 @@ const testEnv = {
 
 test('inference config prefers the canonical secret and trims its value', () => {
   const config = getVultrInferenceConfig({
-    INFERECE_SUBSCRIPTION_KEY: '  subscription-test-key  ',
+    INFERENCE_SUBSCRIPTION_KEY: '  subscription-test-key  ',
     VULTR_INFERENCE_API_KEY: '  canonical-test-key  ',
   });
   assert.equal(config?.apiKey, 'canonical-test-key');
   const legacyConfig = getVultrInferenceConfig({
-    INFERECE_SUBSCRIPTION_KEY: 'subscription-test-key',
+    INFERENCE_SUBSCRIPTION_KEY: 'subscription-test-key',
   });
   assert.equal(legacyConfig?.apiKey, 'subscription-test-key');
 });
