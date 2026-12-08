@@ -24,7 +24,7 @@ import {
 import { Kbd } from '@/components/ui/kbd';
 import { cn } from '@/lib/utils';
 import { ChevronDown, FileText, Globe2, Plus, ShieldCheck, X } from 'lucide-react';
-import { type FormEvent, useRef, useState } from 'react';
+import { type FormEvent, useCallback, useRef, useState } from 'react';
 
 export type LumioAttachment = { type: 'url'; value: string } | { type: 'email'; file: File };
 
@@ -81,6 +81,10 @@ export function CInputGroup18({
   const [urlDraft, setUrlDraft] = useState('');
   const [urlError, setUrlError] = useState('');
   const [fileError, setFileError] = useState('');
+
+  const focusAttachmentUrl = useCallback((input: HTMLInputElement | null) => {
+    input?.focus();
+  }, []);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -401,7 +405,7 @@ export function CInputGroup18({
               </label>
               <input
                 id="attachment-url"
-                autoFocus
+                ref={focusAttachmentUrl}
                 type="text"
                 inputMode="url"
                 autoComplete="url"
