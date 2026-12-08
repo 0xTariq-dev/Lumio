@@ -4,10 +4,7 @@ export type SoftwareEvidence = {
   product: string;
   version?: string | null;
   evidenceStrength: 'strong' | 'weak' | 'ambiguous';
-  evidenceSource:
-    | 'html_generator_and_wp_asset_path'
-    | 'html_generator_only'
-    | 'wp_asset_path_only';
+  evidenceSource: 'html_generator_and_wp_asset_path' | 'html_generator_only' | 'wp_asset_path_only';
 };
 
 type AffectedRange = {
@@ -54,11 +51,7 @@ function compareVersions(left: string, right: string): number | null {
 
   const leftParts = left.split('.').map(Number);
   const rightParts = right.split('.').map(Number);
-  if (
-    [...leftParts, ...rightParts].some(
-      (part) => !Number.isSafeInteger(part) || part < 0,
-    )
-  ) {
+  if ([...leftParts, ...rightParts].some((part) => !Number.isSafeInteger(part) || part < 0)) {
     return null;
   }
 
@@ -72,7 +65,7 @@ function compareVersions(left: string, right: string): number | null {
 export function matchKevContext(
   evidence: SoftwareEvidence[] | undefined,
   source: KevSnapshot = LOCAL_KEV_SNAPSHOT,
-  now: Date = new Date(),
+  now: Date = new Date()
 ): KevContextResult {
   const checkedAt = Date.parse(source.checkedAt);
   const cisaReleasedAt = Date.parse(source.cisaReleasedAt);
@@ -83,19 +76,16 @@ export function matchKevContext(
   const ageMs = Number.isFinite(oldestSourceDate)
     ? Math.max(0, now.getTime() - oldestSourceDate)
     : Number.POSITIVE_INFINITY;
-  const snapshotAgeDays = Number.isFinite(ageMs)
-    ? Math.floor(ageMs / (24 * 60 * 60 * 1000))
-    : null;
+  const snapshotAgeDays = Number.isFinite(ageMs) ? Math.floor(ageMs / (24 * 60 * 60 * 1000)) : null;
   const snapshotStale =
-    snapshotAgeDays === null ||
-    ageMs > KEV_SNAPSHOT_MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
+    snapshotAgeDays === null || ageMs > KEV_SNAPSHOT_MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
   const result = (
     status: KevContextResult['status'],
     details: {
       evidence?: SoftwareEvidence;
       matches?: KevEntry[];
       reason?: KevContextResult['reason'];
-    } = {},
+    } = {}
   ): KevContextResult => ({
     status,
     matches: [],

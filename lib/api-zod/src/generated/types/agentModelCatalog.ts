@@ -11,9 +11,9 @@ export interface AgentModelCatalog {
   /** @maxItems 4 */
   models: AgentChatModel[];
   /**
-     * @maxLength 100
-     * @nullable
-     */
+   * @maxLength 100
+   * @nullable
+   */
   defaultModelId: string | null;
   inferenceEnabled: boolean;
 }

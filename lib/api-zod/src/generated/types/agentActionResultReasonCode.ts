@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AgentActionResultReasonCode = typeof AgentActionResultReasonCode[keyof typeof AgentActionResultReasonCode];
-
+export type AgentActionResultReasonCode =
+  (typeof AgentActionResultReasonCode)[keyof typeof AgentActionResultReasonCode];
 
 export const AgentActionResultReasonCode = {
   declined: 'declined',

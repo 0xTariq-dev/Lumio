@@ -12,8 +12,8 @@ export interface ApiError {
   message: string;
   retryable: boolean;
   /**
-     * @minimum 0
-     * @nullable
-     */
+   * @minimum 0
+   * @nullable
+   */
   retryAfterSeconds?: number | null;
 }

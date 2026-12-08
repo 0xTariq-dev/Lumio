@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AgentActionResultRiskBand = typeof AgentActionResultRiskBand[keyof typeof AgentActionResultRiskBand];
-
+export type AgentActionResultRiskBand =
+  (typeof AgentActionResultRiskBand)[keyof typeof AgentActionResultRiskBand];
 
 export const AgentActionResultRiskBand = {
   low: 'low',

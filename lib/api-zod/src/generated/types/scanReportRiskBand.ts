@@ -6,8 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ScanReportRiskBand = typeof ScanReportRiskBand[keyof typeof ScanReportRiskBand];
-
+export type ScanReportRiskBand = (typeof ScanReportRiskBand)[keyof typeof ScanReportRiskBand];
 
 export const ScanReportRiskBand = {
   low: 'low',

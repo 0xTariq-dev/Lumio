@@ -29,27 +29,27 @@ export interface ScanReport {
   partialReason?: string;
   coverage: ScanCoverage;
   /**
-     * Short-lived token binding redacted evidence to this browser; not part of the exported report.
-     * @maxLength 12000
-     */
+   * Short-lived token binding redacted evidence to this browser; not part of the exported report.
+   * @maxLength 12000
+   */
   explanationToken?: string;
   /**
-     * @minItems 4
-     * @maxItems 6
-     */
+   * @minItems 4
+   * @maxItems 6
+   */
   executionPlan?: ScanPlanStep[];
   /** @maxItems 50 */
   links?: EmailLink[];
   /** Status of the consented document-summary request. Omitted unless document parsing was explicitly requested. */
   documentSummaryStatus?: ScanReportDocumentSummaryStatus;
   /**
-     * Brief AI summary of extracted supported attachment text. It does not affect the deterministic risk band.
-     * @maxLength 1200
-     */
+   * Brief AI summary of extracted supported attachment text. It does not affect the deterministic risk band.
+   * @maxLength 1200
+   */
   documentSummary?: string;
   /**
-     * Approval-gated follow-up steps. Shown separately; they never change the risk band.
-     * @maxItems 3
-     */
+   * Approval-gated follow-up steps. Shown separately; they never change the risk band.
+   * @maxItems 3
+   */
   agentActions?: AgentActionResult[];
 }

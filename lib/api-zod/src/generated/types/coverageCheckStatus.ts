@@ -6,8 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type CoverageCheckStatus = typeof CoverageCheckStatus[keyof typeof CoverageCheckStatus];
-
+export type CoverageCheckStatus = (typeof CoverageCheckStatus)[keyof typeof CoverageCheckStatus];
 
 export const CoverageCheckStatus = {
   completed: 'completed',

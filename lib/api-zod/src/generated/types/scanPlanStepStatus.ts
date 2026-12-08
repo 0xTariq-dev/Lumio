@@ -6,8 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ScanPlanStepStatus = typeof ScanPlanStepStatus[keyof typeof ScanPlanStepStatus];
-
+export type ScanPlanStepStatus = (typeof ScanPlanStepStatus)[keyof typeof ScanPlanStepStatus];
 
 export const ScanPlanStepStatus = {
   pending: 'pending',

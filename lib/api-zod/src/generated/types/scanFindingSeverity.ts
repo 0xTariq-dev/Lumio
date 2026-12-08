@@ -6,8 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ScanFindingSeverity = typeof ScanFindingSeverity[keyof typeof ScanFindingSeverity];
-
+export type ScanFindingSeverity = (typeof ScanFindingSeverity)[keyof typeof ScanFindingSeverity];
 
 export const ScanFindingSeverity = {
   informational: 'informational',

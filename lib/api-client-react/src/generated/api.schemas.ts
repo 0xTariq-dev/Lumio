@@ -9,8 +9,8 @@ export interface HealthStatus {
   status: string;
 }
 
-export type AnalysisStatusWorkerStatus = typeof AnalysisStatusWorkerStatus[keyof typeof AnalysisStatusWorkerStatus];
-
+export type AnalysisStatusWorkerStatus =
+  (typeof AnalysisStatusWorkerStatus)[keyof typeof AnalysisStatusWorkerStatus];
 
 export const AnalysisStatusWorkerStatus = {
   ready: 'ready',
@@ -40,10 +40,10 @@ export type ScanLimits = typeof ScanLimitsValue;
 
 export interface ScanQuotaWindow {
   /**
-     * Null when quota caps are disabled.
-     * @minimum 0
-     * @nullable
-     */
+   * Null when quota caps are disabled.
+   * @minimum 0
+   * @nullable
+   */
   used: number | null;
   total: 15;
 }
@@ -67,10 +67,10 @@ export interface AnalysisStatus {
 
 export interface UrlScanInput {
   /**
-     * Absolute HTTP(S) URL or bare public domain/IP. Bare targets use HTTPS.
-     * @minLength 1
-     * @maxLength 2048
-     */
+   * Absolute HTTP(S) URL or bare public domain/IP. Bare targets use HTTPS.
+   * @minLength 1
+   * @maxLength 2048
+   */
   url: string;
   consent: true;
   /** Opt in to an approval-gated follow-up review before the report is published. Every follow-up step still requires its own approval. */
@@ -94,34 +94,34 @@ export interface LinkScanConsent {
 export interface ExplanationConsentInput {
   consent: true;
   /**
-     * @minLength 1
-     * @maxLength 12000
-     */
+   * @minLength 1
+   * @maxLength 12000
+   */
   explanationToken: string;
   /**
-     * Optional user context. Common URLs, hosts, contact details, and credential patterns are redacted before inference.
-     * @maxLength 1200
-     */
+   * Optional user context. Common URLs, hosts, contact details, and credential patterns are redacted before inference.
+   * @maxLength 1200
+   */
   userMessage?: string;
 }
 
 export interface SpeakSummaryInput {
   consent: true;
   /**
-     * @minLength 1
-     * @maxLength 12000
-     */
+   * @minLength 1
+   * @maxLength 12000
+   */
   explanationToken: string;
   /**
-     * Completed optional summary; sensitive values are redacted before speech generation.
-     * @minLength 1
-     * @maxLength 1400
-     */
+   * Completed optional summary; sensitive values are redacted before speech generation.
+   * @minLength 1
+   * @maxLength 1400
+   */
   summary: string;
 }
 
-export type AgentApprovalDecisionInputDecision = typeof AgentApprovalDecisionInputDecision[keyof typeof AgentApprovalDecisionInputDecision];
-
+export type AgentApprovalDecisionInputDecision =
+  (typeof AgentApprovalDecisionInputDecision)[keyof typeof AgentApprovalDecisionInputDecision];
 
 export const AgentApprovalDecisionInputDecision = {
   approve: 'approve',
@@ -132,8 +132,8 @@ export interface AgentApprovalDecisionInput {
   decision: AgentApprovalDecisionInputDecision;
 }
 
-export type AgentProposalTriggerInputScanType = typeof AgentProposalTriggerInputScanType[keyof typeof AgentProposalTriggerInputScanType];
-
+export type AgentProposalTriggerInputScanType =
+  (typeof AgentProposalTriggerInputScanType)[keyof typeof AgentProposalTriggerInputScanType];
 
 export const AgentProposalTriggerInputScanType = {
   url: 'url',
@@ -144,10 +144,10 @@ export const AgentProposalTriggerInputScanType = {
 export interface AgentProposalTriggerInput {
   scanType: AgentProposalTriggerInputScanType;
   /**
-     * Optional chat model ID selected from the live supported agent catalog.
-     * @maxLength 100
-     * @pattern ^[A-Za-z0-9._:-]+$
-     */
+   * Optional chat model ID selected from the live supported agent catalog.
+   * @maxLength 100
+   * @pattern ^[A-Za-z0-9._:-]+$
+   */
   modelId?: string;
 }
 
@@ -164,17 +164,17 @@ export interface AgentModelCatalog {
   /** @maxItems 4 */
   models: AgentChatModel[];
   /**
-     * @maxLength 100
-     * @nullable
-     */
+   * @maxLength 100
+   * @nullable
+   */
   defaultModelId: string | null;
   inferenceEnabled: boolean;
 }
 
 export type AgentApprovalRequestProposal = { [key: string]: unknown };
 
-export type AgentApprovalRequestStatus = typeof AgentApprovalRequestStatus[keyof typeof AgentApprovalRequestStatus];
-
+export type AgentApprovalRequestStatus =
+  (typeof AgentApprovalRequestStatus)[keyof typeof AgentApprovalRequestStatus];
 
 export const AgentApprovalRequestStatus = {
   pending: 'pending',
@@ -187,14 +187,14 @@ export interface AgentApprovalRequest {
   status: AgentApprovalRequestStatus;
   expiresAt: string;
   /**
-     * Destination host for a proposed email-link visit, taken from the worker's own link list.
-     * @maxLength 253
-     */
+   * Destination host for a proposed email-link visit, taken from the worker's own link list.
+   * @maxLength 253
+   */
   targetLabel?: string;
 }
 
-export type AgentApprovalResponseStatus = typeof AgentApprovalResponseStatus[keyof typeof AgentApprovalResponseStatus];
-
+export type AgentApprovalResponseStatus =
+  (typeof AgentApprovalResponseStatus)[keyof typeof AgentApprovalResponseStatus];
 
 export const AgentApprovalResponseStatus = {
   approved: 'approved',
@@ -204,8 +204,8 @@ export const AgentApprovalResponseStatus = {
 /**
  * running means the approved step was dispatched to the isolated worker; watch agent_action events for its result. finalizing means the report will be published from the completed checks.
  */
-export type AgentApprovalResponseNext = typeof AgentApprovalResponseNext[keyof typeof AgentApprovalResponseNext];
-
+export type AgentApprovalResponseNext =
+  (typeof AgentApprovalResponseNext)[keyof typeof AgentApprovalResponseNext];
 
 export const AgentApprovalResponseNext = {
   running: 'running',
@@ -228,8 +228,8 @@ export interface AgentCancellationResponse {
   reviewFinalized?: boolean;
 }
 
-export type AgentActionResultTool = typeof AgentActionResultTool[keyof typeof AgentActionResultTool];
-
+export type AgentActionResultTool =
+  (typeof AgentActionResultTool)[keyof typeof AgentActionResultTool];
 
 export const AgentActionResultTool = {
   link_metadata_share: 'link_metadata_share',
@@ -237,8 +237,8 @@ export const AgentActionResultTool = {
   url_browser_observation: 'url_browser_observation',
 } as const;
 
-export type AgentActionResultStatus = typeof AgentActionResultStatus[keyof typeof AgentActionResultStatus];
-
+export type AgentActionResultStatus =
+  (typeof AgentActionResultStatus)[keyof typeof AgentActionResultStatus];
 
 export const AgentActionResultStatus = {
   running: 'running',
@@ -248,8 +248,8 @@ export const AgentActionResultStatus = {
   failed: 'failed',
 } as const;
 
-export type AgentActionResultReasonCode = typeof AgentActionResultReasonCode[keyof typeof AgentActionResultReasonCode];
-
+export type AgentActionResultReasonCode =
+  (typeof AgentActionResultReasonCode)[keyof typeof AgentActionResultReasonCode];
 
 export const AgentActionResultReasonCode = {
   declined: 'declined',
@@ -262,8 +262,8 @@ export const AgentActionResultReasonCode = {
   analysis_failed: 'analysis_failed',
 } as const;
 
-export type AgentActionResultRiskBand = typeof AgentActionResultRiskBand[keyof typeof AgentActionResultRiskBand];
-
+export type AgentActionResultRiskBand =
+  (typeof AgentActionResultRiskBand)[keyof typeof AgentActionResultRiskBand];
 
 export const AgentActionResultRiskBand = {
   low: 'low',
@@ -273,8 +273,7 @@ export const AgentActionResultRiskBand = {
   inconclusive: 'inconclusive',
 } as const;
 
-export type ScanFindingSeverity = typeof ScanFindingSeverity[keyof typeof ScanFindingSeverity];
-
+export type ScanFindingSeverity = (typeof ScanFindingSeverity)[keyof typeof ScanFindingSeverity];
 
 export const ScanFindingSeverity = {
   informational: 'informational',
@@ -284,16 +283,14 @@ export const ScanFindingSeverity = {
   critical: 'critical',
 } as const;
 
-export type ScanFindingStrength = typeof ScanFindingStrength[keyof typeof ScanFindingStrength];
-
+export type ScanFindingStrength = (typeof ScanFindingStrength)[keyof typeof ScanFindingStrength];
 
 export const ScanFindingStrength = {
   direct: 'direct',
   contextual: 'contextual',
 } as const;
 
-export type ScanFindingSource = typeof ScanFindingSource[keyof typeof ScanFindingSource];
-
+export type ScanFindingSource = (typeof ScanFindingSource)[keyof typeof ScanFindingSource];
 
 export const ScanFindingSource = {
   url_navigation: 'url_navigation',
@@ -313,9 +310,9 @@ export interface ScanFinding {
   strength: ScanFindingStrength;
   source: ScanFindingSource;
   /**
-     * @maxLength 300
-     * @nullable
-     */
+   * @maxLength 300
+   * @nullable
+   */
   sanitizedObservedValue?: string | null;
   /** @items.maxLength 200 */
   limitations?: string[];
@@ -334,8 +331,7 @@ export interface AgentActionResult {
   coverageSufficient?: boolean;
 }
 
-export type ScanAcceptedStatus = typeof ScanAcceptedStatus[keyof typeof ScanAcceptedStatus];
-
+export type ScanAcceptedStatus = (typeof ScanAcceptedStatus)[keyof typeof ScanAcceptedStatus];
 
 export const ScanAcceptedStatus = {
   queued: 'queued',
@@ -349,8 +345,8 @@ export interface ScanAccepted {
   expiresAt: string;
 }
 
-export type ScanCancellationStatus = typeof ScanCancellationStatus[keyof typeof ScanCancellationStatus];
-
+export type ScanCancellationStatus =
+  (typeof ScanCancellationStatus)[keyof typeof ScanCancellationStatus];
 
 export const ScanCancellationStatus = {
   queued: 'queued',
@@ -367,8 +363,8 @@ export interface ScanCancellation {
   status: ScanCancellationStatus;
 }
 
-export type ScanCancellationNoticeCode = typeof ScanCancellationNoticeCode[keyof typeof ScanCancellationNoticeCode];
-
+export type ScanCancellationNoticeCode =
+  (typeof ScanCancellationNoticeCode)[keyof typeof ScanCancellationNoticeCode];
 
 export const ScanCancellationNoticeCode = {
   SCAN_CANCELLED: 'SCAN_CANCELLED',
@@ -381,8 +377,7 @@ export interface ScanCancellationNotice {
   retryable: boolean;
 }
 
-export type ScanSnapshotType = typeof ScanSnapshotType[keyof typeof ScanSnapshotType];
-
+export type ScanSnapshotType = (typeof ScanSnapshotType)[keyof typeof ScanSnapshotType];
 
 export const ScanSnapshotType = {
   url: 'url',
@@ -390,8 +385,7 @@ export const ScanSnapshotType = {
   email_link: 'email_link',
 } as const;
 
-export type ScanSnapshotStatus = typeof ScanSnapshotStatus[keyof typeof ScanSnapshotStatus];
-
+export type ScanSnapshotStatus = (typeof ScanSnapshotStatus)[keyof typeof ScanSnapshotStatus];
 
 export const ScanSnapshotStatus = {
   queued: 'queued',
@@ -402,8 +396,7 @@ export const ScanSnapshotStatus = {
   cancelled: 'cancelled',
 } as const;
 
-export type ScanProgressStage = typeof ScanProgressStage[keyof typeof ScanProgressStage];
-
+export type ScanProgressStage = (typeof ScanProgressStage)[keyof typeof ScanProgressStage];
 
 export const ScanProgressStage = {
   validating: 'validating',
@@ -424,8 +417,7 @@ export const ScanProgressStage = {
   failed: 'failed',
 } as const;
 
-export type ScanPlanStepId = typeof ScanPlanStepId[keyof typeof ScanPlanStepId];
-
+export type ScanPlanStepId = (typeof ScanPlanStepId)[keyof typeof ScanPlanStepId];
 
 export const ScanPlanStepId = {
   consent_target: 'consent_target',
@@ -437,8 +429,7 @@ export const ScanPlanStepId = {
   report: 'report',
 } as const;
 
-export type ScanPlanStepStatus = typeof ScanPlanStepStatus[keyof typeof ScanPlanStepStatus];
-
+export type ScanPlanStepStatus = (typeof ScanPlanStepStatus)[keyof typeof ScanPlanStepStatus];
 
 export const ScanPlanStepStatus = {
   pending: 'pending',
@@ -449,8 +440,8 @@ export const ScanPlanStepStatus = {
   blocked: 'blocked',
 } as const;
 
-export type ScanPlanStepReasonCode = typeof ScanPlanStepReasonCode[keyof typeof ScanPlanStepReasonCode];
-
+export type ScanPlanStepReasonCode =
+  (typeof ScanPlanStepReasonCode)[keyof typeof ScanPlanStepReasonCode];
 
 export const ScanPlanStepReasonCode = {
   consent_checked: 'consent_checked',
@@ -480,9 +471,9 @@ export interface ScanProgress {
   /** @minimum 1 */
   totalSteps: number;
   /**
-     * @minItems 4
-     * @maxItems 6
-     */
+   * @minItems 4
+   * @maxItems 6
+   */
   plan?: ScanPlanStep[];
 }
 
@@ -495,8 +486,7 @@ export interface ScanSnapshot {
   latestProgress?: ScanProgress;
 }
 
-export type ScanReportType = typeof ScanReportType[keyof typeof ScanReportType];
-
+export type ScanReportType = (typeof ScanReportType)[keyof typeof ScanReportType];
 
 export const ScanReportType = {
   url: 'url',
@@ -504,8 +494,7 @@ export const ScanReportType = {
   email_link: 'email_link',
 } as const;
 
-export type ScanReportRiskBand = typeof ScanReportRiskBand[keyof typeof ScanReportRiskBand];
-
+export type ScanReportRiskBand = (typeof ScanReportRiskBand)[keyof typeof ScanReportRiskBand];
 
 export const ScanReportRiskBand = {
   low: 'low',
@@ -518,8 +507,8 @@ export const ScanReportRiskBand = {
 /**
  * Status of the consented document-summary request. Omitted unless document parsing was explicitly requested.
  */
-export type ScanReportDocumentSummaryStatus = typeof ScanReportDocumentSummaryStatus[keyof typeof ScanReportDocumentSummaryStatus];
-
+export type ScanReportDocumentSummaryStatus =
+  (typeof ScanReportDocumentSummaryStatus)[keyof typeof ScanReportDocumentSummaryStatus];
 
 export const ScanReportDocumentSummaryStatus = {
   completed: 'completed',
@@ -527,15 +516,15 @@ export const ScanReportDocumentSummaryStatus = {
   no_supported_documents: 'no_supported_documents',
 } as const;
 
-export type SoftwareEvidenceProduct = typeof SoftwareEvidenceProduct[keyof typeof SoftwareEvidenceProduct];
-
+export type SoftwareEvidenceProduct =
+  (typeof SoftwareEvidenceProduct)[keyof typeof SoftwareEvidenceProduct];
 
 export const SoftwareEvidenceProduct = {
   WordPress: 'WordPress',
 } as const;
 
-export type SoftwareEvidenceEvidenceStrength = typeof SoftwareEvidenceEvidenceStrength[keyof typeof SoftwareEvidenceEvidenceStrength];
-
+export type SoftwareEvidenceEvidenceStrength =
+  (typeof SoftwareEvidenceEvidenceStrength)[keyof typeof SoftwareEvidenceEvidenceStrength];
 
 export const SoftwareEvidenceEvidenceStrength = {
   strong: 'strong',
@@ -543,8 +532,8 @@ export const SoftwareEvidenceEvidenceStrength = {
   ambiguous: 'ambiguous',
 } as const;
 
-export type SoftwareEvidenceEvidenceSource = typeof SoftwareEvidenceEvidenceSource[keyof typeof SoftwareEvidenceEvidenceSource];
-
+export type SoftwareEvidenceEvidenceSource =
+  (typeof SoftwareEvidenceEvidenceSource)[keyof typeof SoftwareEvidenceEvidenceSource];
 
 export const SoftwareEvidenceEvidenceSource = {
   html_generator_and_wp_asset_path: 'html_generator_and_wp_asset_path',
@@ -555,16 +544,15 @@ export const SoftwareEvidenceEvidenceSource = {
 export interface SoftwareEvidence {
   product: SoftwareEvidenceProduct;
   /**
-     * @maxLength 30
-     * @nullable
-     */
+   * @maxLength 30
+   * @nullable
+   */
   version?: string | null;
   evidenceStrength: SoftwareEvidenceEvidenceStrength;
   evidenceSource: SoftwareEvidenceEvidenceSource;
 }
 
-export type CoverageCheckStatus = typeof CoverageCheckStatus[keyof typeof CoverageCheckStatus];
-
+export type CoverageCheckStatus = (typeof CoverageCheckStatus)[keyof typeof CoverageCheckStatus];
 
 export const CoverageCheckStatus = {
   completed: 'completed',
@@ -578,9 +566,9 @@ export interface CoverageCheck {
   name: string;
   status: CoverageCheckStatus;
   /**
-     * @maxLength 200
-     * @nullable
-     */
+   * @maxLength 200
+   * @nullable
+   */
   reason?: string | null;
 }
 
@@ -594,9 +582,9 @@ export interface EmailLink {
   /** @maxLength 200 */
   anchorText: string;
   /**
-     * Sanitized display URL with query values and fragments redacted.
-     * @maxLength 300
-     */
+   * Sanitized display URL with query values and fragments redacted.
+   * @maxLength 300
+   */
   displayUrl: string;
   /** @maxLength 253 */
   targetHost: string;
@@ -617,28 +605,28 @@ export interface ScanReport {
   partialReason?: string;
   coverage: ScanCoverage;
   /**
-     * Short-lived token binding redacted evidence to this browser; not part of the exported report.
-     * @maxLength 12000
-     */
+   * Short-lived token binding redacted evidence to this browser; not part of the exported report.
+   * @maxLength 12000
+   */
   explanationToken?: string;
   /**
-     * @minItems 4
-     * @maxItems 6
-     */
+   * @minItems 4
+   * @maxItems 6
+   */
   executionPlan?: ScanPlanStep[];
   /** @maxItems 50 */
   links?: EmailLink[];
   /** Status of the consented document-summary request. Omitted unless document parsing was explicitly requested. */
   documentSummaryStatus?: ScanReportDocumentSummaryStatus;
   /**
-     * Brief AI summary of extracted supported attachment text. It does not affect the deterministic risk band.
-     * @maxLength 1200
-     */
+   * Brief AI summary of extracted supported attachment text. It does not affect the deterministic risk band.
+   * @maxLength 1200
+   */
   documentSummary?: string;
   /**
-     * Approval-gated follow-up steps. Shown separately; they never change the risk band.
-     * @maxItems 3
-     */
+   * Approval-gated follow-up steps. Shown separately; they never change the risk band.
+   * @maxItems 3
+   */
   agentActions?: AgentActionResult[];
 }
 
@@ -648,9 +636,8 @@ export interface ApiError {
   message: string;
   retryable: boolean;
   /**
-     * @minimum 0
-     * @nullable
-     */
+   * @minimum 0
+   * @nullable
+   */
   retryAfterSeconds?: number | null;
 }
-

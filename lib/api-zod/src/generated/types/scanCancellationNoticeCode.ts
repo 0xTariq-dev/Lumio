@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ScanCancellationNoticeCode = typeof ScanCancellationNoticeCode[keyof typeof ScanCancellationNoticeCode];
-
+export type ScanCancellationNoticeCode =
+  (typeof ScanCancellationNoticeCode)[keyof typeof ScanCancellationNoticeCode];
 
 export const ScanCancellationNoticeCode = {
   SCAN_CANCELLED: 'SCAN_CANCELLED',

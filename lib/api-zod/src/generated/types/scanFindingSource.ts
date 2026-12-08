@@ -6,8 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ScanFindingSource = typeof ScanFindingSource[keyof typeof ScanFindingSource];
-
+export type ScanFindingSource = (typeof ScanFindingSource)[keyof typeof ScanFindingSource];
 
 export const ScanFindingSource = {
   url_navigation: 'url_navigation',

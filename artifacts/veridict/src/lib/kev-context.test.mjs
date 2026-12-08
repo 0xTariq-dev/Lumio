@@ -59,10 +59,12 @@ test('does not match weak or ambiguous evidence', () => {
 test('uses an exclusive NVD upper version boundary correctly', () => {
   const snapshot = {
     ...LOCAL_KEV_SNAPSHOT,
-    entries: [{
-      ...LOCAL_KEV_SNAPSHOT.entries[0],
-      affectedRanges: [{ from: '6.9.0', lessThan: '6.9.5' }],
-    }],
+    entries: [
+      {
+        ...LOCAL_KEV_SNAPSHOT.entries[0],
+        affectedRanges: [{ from: '6.9.0', lessThan: '6.9.5' }],
+      },
+    ],
   };
   assert.equal(matchKevContext([strong('6.9.4')], snapshot).status, 'matched');
   assert.equal(matchKevContext([strong('6.9.5')], snapshot).status, 'no-match');
@@ -70,10 +72,12 @@ test('uses an exclusive NVD upper version boundary correctly', () => {
 });
 
 test('does not report an unsupported product as a CVE match', () => {
-  const result = matchKevContext([{
-    ...strong('7.1.3'),
-    product: 'Unknown CMS',
-  }]);
+  const result = matchKevContext([
+    {
+      ...strong('7.1.3'),
+      product: 'Unknown CMS',
+    },
+  ]);
   assert.equal(result.status, 'no-match');
   assert.deepEqual(result.matches, []);
 });
@@ -88,10 +92,14 @@ test('marks stale or invalid snapshots and never labels them current', () => {
   assert.equal(matched.snapshotStale, true);
   assert.ok(matched.snapshotAgeDays > KEV_SNAPSHOT_MAX_AGE_DAYS);
   assert.equal(kevStatusLabel(matched), 'Possible match in a stale local snapshot');
-  const invalid = matchKevContext([strong('7.1.3')], {
-    ...snapshot,
-    checkedAt: 'not-a-date',
-  }, now);
+  const invalid = matchKevContext(
+    [strong('7.1.3')],
+    {
+      ...snapshot,
+      checkedAt: 'not-a-date',
+    },
+    now
+  );
   assert.equal(invalid.snapshotStale, true);
   assert.equal(invalid.snapshotAgeDays, null);
 });
@@ -103,22 +111,26 @@ test('marks data stale immediately after the 30-day source-data limit', () => {
     cisaReleasedAt: '2026-11-01T00:00:00.000Z',
   };
   const atLimit = matchKevContext([], snapshot, new Date('2026-12-01T00:00:00.000Z'));
-  const pastLimit = matchKevContext(
-    [],
-    snapshot,
-    new Date('2026-12-01T00:00:00.001Z'),
-  );
+  const pastLimit = matchKevContext([], snapshot, new Date('2026-12-01T00:00:00.001Z'));
   assert.equal(atLimit.snapshotStale, false);
   assert.equal(pastLimit.snapshotStale, true);
 });
 
 test('keeps no-match wording caveated and visibly reports stale data', () => {
-  const current = matchKevContext([strong('7.1.4')], LOCAL_KEV_SNAPSHOT, new Date('2026-11-08T23:59:00Z'));
+  const current = matchKevContext(
+    [strong('7.1.4')],
+    LOCAL_KEV_SNAPSHOT,
+    new Date('2026-11-08T23:59:00Z')
+  );
   assert.equal(kevStatusLabel(current), 'No matching entry in this snapshot');
-  const stale = matchKevContext([strong('7.1.4')], {
-    ...LOCAL_KEV_SNAPSHOT,
-    checkedAt: '2026-09-01T00:00:00.000Z',
-  }, new Date('2026-11-08T23:59:00Z'));
+  const stale = matchKevContext(
+    [strong('7.1.4')],
+    {
+      ...LOCAL_KEV_SNAPSHOT,
+      checkedAt: '2026-09-01T00:00:00.000Z',
+    },
+    new Date('2026-11-08T23:59:00Z')
+  );
   assert.equal(kevStatusLabel(stale), 'Local vulnerability data is stale');
   assert.match(LOCAL_KEV_SNAPSHOT.entries[0].branchNote, /backports/i);
 });

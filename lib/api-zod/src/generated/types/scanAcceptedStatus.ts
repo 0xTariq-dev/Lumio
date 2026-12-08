@@ -6,8 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ScanAcceptedStatus = typeof ScanAcceptedStatus[keyof typeof ScanAcceptedStatus];
-
+export type ScanAcceptedStatus = (typeof ScanAcceptedStatus)[keyof typeof ScanAcceptedStatus];
 
 export const ScanAcceptedStatus = {
   queued: 'queued',

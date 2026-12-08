@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ScanCancellationStatus = typeof ScanCancellationStatus[keyof typeof ScanCancellationStatus];
-
+export type ScanCancellationStatus =
+  (typeof ScanCancellationStatus)[keyof typeof ScanCancellationStatus];
 
 export const ScanCancellationStatus = {
   queued: 'queued',

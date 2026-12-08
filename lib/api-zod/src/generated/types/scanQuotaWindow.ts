@@ -8,10 +8,10 @@
 
 export interface ScanQuotaWindow {
   /**
-     * Null when quota caps are disabled.
-     * @minimum 0
-     * @nullable
-     */
+   * Null when quota caps are disabled.
+   * @minimum 0
+   * @nullable
+   */
   used: number | null;
   total: 15;
 }
