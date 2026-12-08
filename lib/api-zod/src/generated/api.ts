@@ -7,15 +7,13 @@
  */
 import * as zod from 'zod';
 
-
 /**
  * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
-  "status": zod.string()
-})
-
+  status: zod.string(),
+});
 
 /**
  * @summary Get analyzer readiness and limits
@@ -28,140 +26,203 @@ export const getAnalysisStatusResponseScanQuotaDailyUsedMin = 0;
 
 export const getAnalysisStatusResponseScanQuotaLifetimeUsedMin = 0;
 
-
-
 export const GetAnalysisStatusResponse = zod.object({
-  "workerStatus": zod.enum(['ready', 'unavailable']),
-  "scannerAvailable": zod.boolean(),
-  "documentParsingAvailable": zod.boolean().describe('Whether the connected isolated worker supports consent-gated document extraction.'),
-  "queue": zod.object({
-  "active": zod.int().min(getAnalysisStatusResponseQueueActiveMin),
-  "queued": zod.int().min(getAnalysisStatusResponseQueueQueuedMin),
-  "activeLimit": zod.literal(1),
-  "queuedLimit": zod.literal(10)
-}),
-  "limits": zod.object({
-  "maxUrlLength": zod.literal(2048),
-  "maxEmailBytes": zod.literal(10485760),
-  "maxExtractedLinks": zod.literal(50),
-  "browserTimeoutSeconds": zod.literal(90),
-  "sandboxKillSeconds": zod.literal(180),
-  "startsPerMinute": zod.literal(2),
-  "startsPerDay": zod.literal(15),
-  "lifetimeStartsPerIp": zod.literal(15)
-}),
-  "scanQuota": zod.object({
-  "enabled": zod.boolean().describe('Whether the daily and lifetime per-client caps are enforced.'),
-  "daily": zod.object({
-  "used": zod.int().min(getAnalysisStatusResponseScanQuotaDailyUsedMin).nullable().describe('Null when quota caps are disabled.'),
-  "total": zod.literal(15)
-}),
-  "lifetime": zod.object({
-  "used": zod.int().min(getAnalysisStatusResponseScanQuotaLifetimeUsedMin).nullable().describe('Null when quota caps are disabled.'),
-  "total": zod.literal(15)
-})
-})
-})
-
+  workerStatus: zod.enum(['ready', 'unavailable']),
+  scannerAvailable: zod.boolean(),
+  documentParsingAvailable: zod
+    .boolean()
+    .describe('Whether the connected isolated worker supports consent-gated document extraction.'),
+  queue: zod.object({
+    active: zod.int().min(getAnalysisStatusResponseQueueActiveMin),
+    queued: zod.int().min(getAnalysisStatusResponseQueueQueuedMin),
+    activeLimit: zod.literal(1),
+    queuedLimit: zod.literal(10),
+  }),
+  limits: zod.object({
+    maxUrlLength: zod.literal(2048),
+    maxEmailBytes: zod.literal(10485760),
+    maxExtractedLinks: zod.literal(50),
+    browserTimeoutSeconds: zod.literal(90),
+    sandboxKillSeconds: zod.literal(180),
+    startsPerMinute: zod.literal(2),
+    startsPerDay: zod.literal(15),
+    lifetimeStartsPerIp: zod.literal(15),
+  }),
+  scanQuota: zod.object({
+    enabled: zod.boolean().describe('Whether the daily and lifetime per-client caps are enforced.'),
+    daily: zod.object({
+      used: zod
+        .int()
+        .min(getAnalysisStatusResponseScanQuotaDailyUsedMin)
+        .nullable()
+        .describe('Null when quota caps are disabled.'),
+      total: zod.literal(15),
+    }),
+    lifetime: zod.object({
+      used: zod
+        .int()
+        .min(getAnalysisStatusResponseScanQuotaLifetimeUsedMin)
+        .nullable()
+        .describe('Null when quota caps are disabled.'),
+      total: zod.literal(15),
+    }),
+  }),
+});
 
 /**
  * @summary Queue a consented URL scan
  */
 export const createUrlScanBodyUrlMax = 2048;
 
-
-
 export const CreateUrlScanBody = zod.object({
-  "url": zod.string().min(1).max(createUrlScanBodyUrlMax).describe('Absolute HTTP(S) URL or bare public domain/IP. Bare targets use HTTPS.'),
-  "consent": zod.literal(true),
-  "agentReview": zod.boolean().optional().describe('Opt in to an approval-gated follow-up review before the report is published. Every follow-up step still requires its own approval.')
-})
+  url: zod
+    .string()
+    .min(1)
+    .max(createUrlScanBodyUrlMax)
+    .describe('Absolute HTTP(S) URL or bare public domain/IP. Bare targets use HTTPS.'),
+  consent: zod.literal(true),
+  agentReview: zod
+    .boolean()
+    .optional()
+    .describe(
+      'Opt in to an approval-gated follow-up review before the report is published. Every follow-up step still requires its own approval.'
+    ),
+});
 
 export const CreateUrlScanResponse = zod.object({
-  "scanId": zod.uuid(),
-  "status": zod.enum(['queued', 'running']),
-  "eventsPath": zod.string(),
-  "expiresAt": zod.coerce.date()
-})
-
+  scanId: zod.uuid(),
+  status: zod.enum(['queued', 'running']),
+  eventsPath: zod.string(),
+  expiresAt: zod.coerce.date(),
+});
 
 /**
  * Accepts an .eml file up to 10 MB. The file is processed transiently and is not stored.
  * @summary Queue a consented EML scan
  */
 export const CreateEmailScanBody = zod.object({
-  "file": zod.instanceof(Blob),
-  "consent": zod.literal(true),
-  "agentReview": zod.boolean().optional().describe('Opt in to an approval-gated follow-up review before the report is published. Every follow-up step still requires its own approval.'),
-  "parseAttachmentsWithAi": zod.boolean().optional().describe('Explicit per-email consent to extract supported PDF, DOCX, and TXT attachment text in the isolated worker and send only that extracted text to Vultr AI for a brief summary. Defaults to false.')
-})
+  file: zod.instanceof(Blob),
+  consent: zod.literal(true),
+  agentReview: zod
+    .boolean()
+    .optional()
+    .describe(
+      'Opt in to an approval-gated follow-up review before the report is published. Every follow-up step still requires its own approval.'
+    ),
+  parseAttachmentsWithAi: zod
+    .boolean()
+    .optional()
+    .describe(
+      'Explicit per-email consent to extract supported PDF, DOCX, and TXT attachment text in the isolated worker and send only that extracted text to Vultr AI for a brief summary. Defaults to false.'
+    ),
+});
 
 export const CreateEmailScanResponse = zod.object({
-  "scanId": zod.uuid(),
-  "status": zod.enum(['queued', 'running']),
-  "eventsPath": zod.string(),
-  "expiresAt": zod.coerce.date()
-})
-
+  scanId: zod.uuid(),
+  status: zod.enum(['queued', 'running']),
+  eventsPath: zod.string(),
+  expiresAt: zod.coerce.date(),
+});
 
 /**
  * @summary Get a transient scan status snapshot
  */
 export const GetScanParams = zod.object({
-  "scanId": zod.uuid()
-})
+  scanId: zod.uuid(),
+});
 
 export const getScanResponseLatestProgressMessageMax = 160;
 
 export const getScanResponseLatestProgressCompletedStepsMin = 0;
 
-
 export const getScanResponseLatestProgressPlanMin = 4;
 export const getScanResponseLatestProgressPlanMax = 6;
 
-
-
 export const GetScanResponse = zod.object({
-  "scanId": zod.uuid(),
-  "type": zod.enum(['url', 'email', 'email_link']),
-  "status": zod.enum(['queued', 'running', 'awaiting_review', 'completed', 'failed', 'cancelled']),
-  "createdAt": zod.coerce.date(),
-  "expiresAt": zod.coerce.date(),
-  "latestProgress": zod.object({
-  "stage": zod.enum(['validating', 'queued', 'starting_sandbox', 'navigating', 'collecting_evidence', 'http_failed', 'browser_inspection', 'browser_completed', 'browser_skipped', 'browser_blocked', 'browser_failed', 'analyzing_email', 'building_report', 'awaiting_review', 'completed', 'failed']),
-  "message": zod.string().max(getScanResponseLatestProgressMessageMax),
-  "completedSteps": zod.int().min(getScanResponseLatestProgressCompletedStepsMin),
-  "totalSteps": zod.int().min(1),
-  "plan": zod.array(zod.object({
-  "id": zod.enum(['consent_target', 'sandbox', 'http', 'static', 'browser', 'email_parse', 'report']),
-  "status": zod.enum(['pending', 'running', 'completed', 'skipped', 'failed', 'blocked']),
-  "reasonCode": zod.enum(['consent_checked', 'no_browser_required', 'redirect_blocked', 'not_html', 'static_body_limit', 'http_unavailable', 'http_fetch_failed', 'browser_error', 'earlier_step_failed', 'analysis_failed']).optional()
-})).min(getScanResponseLatestProgressPlanMin).max(getScanResponseLatestProgressPlanMax).optional()
-}).optional()
-})
-
+  scanId: zod.uuid(),
+  type: zod.enum(['url', 'email', 'email_link']),
+  status: zod.enum(['queued', 'running', 'awaiting_review', 'completed', 'failed', 'cancelled']),
+  createdAt: zod.coerce.date(),
+  expiresAt: zod.coerce.date(),
+  latestProgress: zod
+    .object({
+      stage: zod.enum([
+        'validating',
+        'queued',
+        'starting_sandbox',
+        'navigating',
+        'collecting_evidence',
+        'http_failed',
+        'browser_inspection',
+        'browser_completed',
+        'browser_skipped',
+        'browser_blocked',
+        'browser_failed',
+        'analyzing_email',
+        'building_report',
+        'awaiting_review',
+        'completed',
+        'failed',
+      ]),
+      message: zod.string().max(getScanResponseLatestProgressMessageMax),
+      completedSteps: zod.int().min(getScanResponseLatestProgressCompletedStepsMin),
+      totalSteps: zod.int().min(1),
+      plan: zod
+        .array(
+          zod.object({
+            id: zod.enum([
+              'consent_target',
+              'sandbox',
+              'http',
+              'static',
+              'browser',
+              'email_parse',
+              'report',
+            ]),
+            status: zod.enum(['pending', 'running', 'completed', 'skipped', 'failed', 'blocked']),
+            reasonCode: zod
+              .enum([
+                'consent_checked',
+                'no_browser_required',
+                'redirect_blocked',
+                'not_html',
+                'static_body_limit',
+                'http_unavailable',
+                'http_fetch_failed',
+                'browser_error',
+                'earlier_step_failed',
+                'analysis_failed',
+              ])
+              .optional(),
+          })
+        )
+        .min(getScanResponseLatestProgressPlanMin)
+        .max(getScanResponseLatestProgressPlanMax)
+        .optional(),
+    })
+    .optional(),
+});
 
 /**
  * Stops worker work for one scan. Completed reports remain unchanged.
  * @summary Cancel one queued or running scan
  */
 export const CancelScanParams = zod.object({
-  "scanId": zod.uuid()
-})
+  scanId: zod.uuid(),
+});
 
 export const CancelScanResponse = zod.object({
-  "scanId": zod.uuid(),
-  "cancelled": zod.boolean(),
-  "status": zod.enum(['queued', 'running', 'awaiting_review', 'completed', 'failed', 'cancelled'])
-})
-
+  scanId: zod.uuid(),
+  cancelled: zod.boolean(),
+  status: zod.enum(['queued', 'running', 'awaiting_review', 'completed', 'failed', 'cancelled']),
+});
 
 /**
  * @summary Recover a completed or partial scan report
  */
 export const GetScanReportParams = zod.object({
-  "scanId": zod.uuid()
-})
+  scanId: zod.uuid(),
+});
 
 export const getScanReportResponseFindingsItemTitleMax = 100;
 
@@ -210,76 +271,188 @@ export const getScanReportResponseAgentActionsItemFindingsMax = 25;
 
 export const getScanReportResponseAgentActionsMax = 3;
 
-
-
 export const GetScanReportResponse = zod.object({
-  "scanId": zod.uuid(),
-  "type": zod.enum(['url', 'email', 'email_link']),
-  "riskBand": zod.enum(['low', 'moderate', 'high', 'critical', 'inconclusive']),
-  "completedAt": zod.coerce.date(),
-  "ruleSetVersion": zod.string(),
-  "findings": zod.array(zod.object({
-  "id": zod.string(),
-  "title": zod.string().max(getScanReportResponseFindingsItemTitleMax),
-  "explanation": zod.string().max(getScanReportResponseFindingsItemExplanationMax),
-  "severity": zod.enum(['informational', 'low', 'moderate', 'high', 'critical']),
-  "strength": zod.enum(['direct', 'contextual']),
-  "source": zod.enum(['url_navigation', 'browser', 'email_headers', 'email_body', 'attachment_metadata']),
-  "sanitizedObservedValue": zod.string().max(getScanReportResponseFindingsItemSanitizedObservedValueMax).nullish(),
-  "limitations": zod.array(zod.string().max(getScanReportResponseFindingsItemLimitationsItemMax)).optional()
-})),
-  "softwareEvidence": zod.array(zod.object({
-  "product": zod.enum(['WordPress']),
-  "version": zod.string().max(getScanReportResponseSoftwareEvidenceItemVersionMax).nullish(),
-  "evidenceStrength": zod.enum(['strong', 'weak', 'ambiguous']),
-  "evidenceSource": zod.enum(['html_generator_and_wp_asset_path', 'html_generator_only', 'wp_asset_path_only'])
-})).max(getScanReportResponseSoftwareEvidenceMax).optional(),
-  "partial": zod.boolean().optional(),
-  "partialReason": zod.string().max(getScanReportResponsePartialReasonMax).optional(),
-  "coverage": zod.object({
-  "sufficient": zod.boolean(),
-  "checks": zod.array(zod.object({
-  "name": zod.string().max(getScanReportResponseCoverageChecksItemNameMax),
-  "status": zod.enum(['completed', 'skipped', 'blocked', 'failed']),
-  "reason": zod.string().max(getScanReportResponseCoverageChecksItemReasonMax).nullish()
-}))
-}),
-  "explanationToken": zod.string().max(getScanReportResponseExplanationTokenMax).optional().describe('Short-lived token binding redacted evidence to this browser; not part of the exported report.'),
-  "executionPlan": zod.array(zod.object({
-  "id": zod.enum(['consent_target', 'sandbox', 'http', 'static', 'browser', 'email_parse', 'report']),
-  "status": zod.enum(['pending', 'running', 'completed', 'skipped', 'failed', 'blocked']),
-  "reasonCode": zod.enum(['consent_checked', 'no_browser_required', 'redirect_blocked', 'not_html', 'static_body_limit', 'http_unavailable', 'http_fetch_failed', 'browser_error', 'earlier_step_failed', 'analysis_failed']).optional()
-})).min(getScanReportResponseExecutionPlanMin).max(getScanReportResponseExecutionPlanMax).optional(),
-  "links": zod.array(zod.object({
-  "linkId": zod.uuid(),
-  "anchorText": zod.string().max(getScanReportResponseLinksItemAnchorTextMax),
-  "displayUrl": zod.string().max(getScanReportResponseLinksItemDisplayUrlMax).describe('Sanitized display URL with query values and fragments redacted.'),
-  "targetHost": zod.string().max(getScanReportResponseLinksItemTargetHostMax),
-  "scanAvailable": zod.boolean()
-})).max(getScanReportResponseLinksMax).optional(),
-  "documentSummaryStatus": zod.enum(['completed', 'unavailable', 'no_supported_documents']).optional().describe('Status of the consented document-summary request. Omitted unless document parsing was explicitly requested.'),
-  "documentSummary": zod.string().max(getScanReportResponseDocumentSummaryMax).optional().describe('Brief AI summary of extracted supported attachment text. It does not affect the deterministic risk band.'),
-  "agentActions": zod.array(zod.object({
-  "actionId": zod.uuid(),
-  "tool": zod.enum(['link_metadata_share', 'email_link_visit', 'url_browser_observation']),
-  "status": zod.enum(['running', 'completed', 'skipped', 'blocked', 'failed']),
-  "reasonCode": zod.enum(['declined', 'expired', 'cancelled', 'timed_out', 'insufficient_time', 'link_unavailable', 'browser_not_eligible', 'analysis_failed']).optional(),
-  "targetHost": zod.string().max(getScanReportResponseAgentActionsItemTargetHostMax).optional(),
-  "riskBand": zod.enum(['low', 'moderate', 'high', 'critical', 'inconclusive']).optional(),
-  "findings": zod.array(zod.object({
-  "id": zod.string(),
-  "title": zod.string().max(getScanReportResponseAgentActionsItemFindingsItemTitleMax),
-  "explanation": zod.string().max(getScanReportResponseAgentActionsItemFindingsItemExplanationMax),
-  "severity": zod.enum(['informational', 'low', 'moderate', 'high', 'critical']),
-  "strength": zod.enum(['direct', 'contextual']),
-  "source": zod.enum(['url_navigation', 'browser', 'email_headers', 'email_body', 'attachment_metadata']),
-  "sanitizedObservedValue": zod.string().max(getScanReportResponseAgentActionsItemFindingsItemSanitizedObservedValueMax).nullish(),
-  "limitations": zod.array(zod.string().max(getScanReportResponseAgentActionsItemFindingsItemLimitationsItemMax)).optional()
-})).max(getScanReportResponseAgentActionsItemFindingsMax).optional(),
-  "coverageSufficient": zod.boolean().optional()
-})).max(getScanReportResponseAgentActionsMax).optional().describe('Approval-gated follow-up steps. Shown separately; they never change the risk band.')
-})
-
+  scanId: zod.uuid(),
+  type: zod.enum(['url', 'email', 'email_link']),
+  riskBand: zod.enum(['low', 'moderate', 'high', 'critical', 'inconclusive']),
+  completedAt: zod.coerce.date(),
+  ruleSetVersion: zod.string(),
+  findings: zod.array(
+    zod.object({
+      id: zod.string(),
+      title: zod.string().max(getScanReportResponseFindingsItemTitleMax),
+      explanation: zod.string().max(getScanReportResponseFindingsItemExplanationMax),
+      severity: zod.enum(['informational', 'low', 'moderate', 'high', 'critical']),
+      strength: zod.enum(['direct', 'contextual']),
+      source: zod.enum([
+        'url_navigation',
+        'browser',
+        'email_headers',
+        'email_body',
+        'attachment_metadata',
+      ]),
+      sanitizedObservedValue: zod
+        .string()
+        .max(getScanReportResponseFindingsItemSanitizedObservedValueMax)
+        .nullish(),
+      limitations: zod
+        .array(zod.string().max(getScanReportResponseFindingsItemLimitationsItemMax))
+        .optional(),
+    })
+  ),
+  softwareEvidence: zod
+    .array(
+      zod.object({
+        product: zod.enum(['WordPress']),
+        version: zod.string().max(getScanReportResponseSoftwareEvidenceItemVersionMax).nullish(),
+        evidenceStrength: zod.enum(['strong', 'weak', 'ambiguous']),
+        evidenceSource: zod.enum([
+          'html_generator_and_wp_asset_path',
+          'html_generator_only',
+          'wp_asset_path_only',
+        ]),
+      })
+    )
+    .max(getScanReportResponseSoftwareEvidenceMax)
+    .optional(),
+  partial: zod.boolean().optional(),
+  partialReason: zod.string().max(getScanReportResponsePartialReasonMax).optional(),
+  coverage: zod.object({
+    sufficient: zod.boolean(),
+    checks: zod.array(
+      zod.object({
+        name: zod.string().max(getScanReportResponseCoverageChecksItemNameMax),
+        status: zod.enum(['completed', 'skipped', 'blocked', 'failed']),
+        reason: zod.string().max(getScanReportResponseCoverageChecksItemReasonMax).nullish(),
+      })
+    ),
+  }),
+  explanationToken: zod
+    .string()
+    .max(getScanReportResponseExplanationTokenMax)
+    .optional()
+    .describe(
+      'Short-lived token binding redacted evidence to this browser; not part of the exported report.'
+    ),
+  executionPlan: zod
+    .array(
+      zod.object({
+        id: zod.enum([
+          'consent_target',
+          'sandbox',
+          'http',
+          'static',
+          'browser',
+          'email_parse',
+          'report',
+        ]),
+        status: zod.enum(['pending', 'running', 'completed', 'skipped', 'failed', 'blocked']),
+        reasonCode: zod
+          .enum([
+            'consent_checked',
+            'no_browser_required',
+            'redirect_blocked',
+            'not_html',
+            'static_body_limit',
+            'http_unavailable',
+            'http_fetch_failed',
+            'browser_error',
+            'earlier_step_failed',
+            'analysis_failed',
+          ])
+          .optional(),
+      })
+    )
+    .min(getScanReportResponseExecutionPlanMin)
+    .max(getScanReportResponseExecutionPlanMax)
+    .optional(),
+  links: zod
+    .array(
+      zod.object({
+        linkId: zod.uuid(),
+        anchorText: zod.string().max(getScanReportResponseLinksItemAnchorTextMax),
+        displayUrl: zod
+          .string()
+          .max(getScanReportResponseLinksItemDisplayUrlMax)
+          .describe('Sanitized display URL with query values and fragments redacted.'),
+        targetHost: zod.string().max(getScanReportResponseLinksItemTargetHostMax),
+        scanAvailable: zod.boolean(),
+      })
+    )
+    .max(getScanReportResponseLinksMax)
+    .optional(),
+  documentSummaryStatus: zod
+    .enum(['completed', 'unavailable', 'no_supported_documents'])
+    .optional()
+    .describe(
+      'Status of the consented document-summary request. Omitted unless document parsing was explicitly requested.'
+    ),
+  documentSummary: zod
+    .string()
+    .max(getScanReportResponseDocumentSummaryMax)
+    .optional()
+    .describe(
+      'Brief AI summary of extracted supported attachment text. It does not affect the deterministic risk band.'
+    ),
+  agentActions: zod
+    .array(
+      zod.object({
+        actionId: zod.uuid(),
+        tool: zod.enum(['link_metadata_share', 'email_link_visit', 'url_browser_observation']),
+        status: zod.enum(['running', 'completed', 'skipped', 'blocked', 'failed']),
+        reasonCode: zod
+          .enum([
+            'declined',
+            'expired',
+            'cancelled',
+            'timed_out',
+            'insufficient_time',
+            'link_unavailable',
+            'browser_not_eligible',
+            'analysis_failed',
+          ])
+          .optional(),
+        targetHost: zod.string().max(getScanReportResponseAgentActionsItemTargetHostMax).optional(),
+        riskBand: zod.enum(['low', 'moderate', 'high', 'critical', 'inconclusive']).optional(),
+        findings: zod
+          .array(
+            zod.object({
+              id: zod.string(),
+              title: zod.string().max(getScanReportResponseAgentActionsItemFindingsItemTitleMax),
+              explanation: zod
+                .string()
+                .max(getScanReportResponseAgentActionsItemFindingsItemExplanationMax),
+              severity: zod.enum(['informational', 'low', 'moderate', 'high', 'critical']),
+              strength: zod.enum(['direct', 'contextual']),
+              source: zod.enum([
+                'url_navigation',
+                'browser',
+                'email_headers',
+                'email_body',
+                'attachment_metadata',
+              ]),
+              sanitizedObservedValue: zod
+                .string()
+                .max(getScanReportResponseAgentActionsItemFindingsItemSanitizedObservedValueMax)
+                .nullish(),
+              limitations: zod
+                .array(
+                  zod
+                    .string()
+                    .max(getScanReportResponseAgentActionsItemFindingsItemLimitationsItemMax)
+                )
+                .optional(),
+            })
+          )
+          .max(getScanReportResponseAgentActionsItemFindingsMax)
+          .optional(),
+        coverageSufficient: zod.boolean().optional(),
+      })
+    )
+    .max(getScanReportResponseAgentActionsMax)
+    .optional()
+    .describe('Approval-gated follow-up steps. Shown separately; they never change the risk band.'),
+});
 
 /**
  * Requires explicit session consent and a short-lived, browser-bound
@@ -289,23 +462,26 @@ export const GetScanReportResponse = zod.object({
  * @summary Stream an optional explanation of a completed report
  */
 export const StreamScanExplanationParams = zod.object({
-  "scanId": zod.uuid()
-})
+  scanId: zod.uuid(),
+});
 
 export const streamScanExplanationBodyExplanationTokenMax = 12000;
 
 export const streamScanExplanationBodyUserMessageMax = 1200;
 
-
-
 export const StreamScanExplanationBody = zod.object({
-  "consent": zod.literal(true),
-  "explanationToken": zod.string().min(1).max(streamScanExplanationBodyExplanationTokenMax),
-  "userMessage": zod.string().max(streamScanExplanationBodyUserMessageMax).optional().describe('Optional user context. Common URLs, hosts, contact details, and credential patterns are redacted before inference.')
-})
+  consent: zod.literal(true),
+  explanationToken: zod.string().min(1).max(streamScanExplanationBodyExplanationTokenMax),
+  userMessage: zod
+    .string()
+    .max(streamScanExplanationBodyUserMessageMax)
+    .optional()
+    .describe(
+      'Optional user context. Common URLs, hosts, contact details, and credential patterns are redacted before inference.'
+    ),
+});
 
-export const StreamScanExplanationResponse = zod.unknown()
-
+export const StreamScanExplanationResponse = zod.unknown();
 
 /**
  * Requires explicit speech consent and the short-lived explanation token
@@ -314,43 +490,45 @@ export const StreamScanExplanationResponse = zod.unknown()
  * @summary Generate on-demand speech for an optional report summary
  */
 export const SpeakScanSummaryParams = zod.object({
-  "scanId": zod.uuid()
-})
+  scanId: zod.uuid(),
+});
 
 export const speakScanSummaryBodyExplanationTokenMax = 12000;
 
 export const speakScanSummaryBodySummaryMax = 1400;
 
-
-
 export const SpeakScanSummaryBody = zod.object({
-  "consent": zod.literal(true),
-  "explanationToken": zod.string().min(1).max(speakScanSummaryBodyExplanationTokenMax),
-  "summary": zod.string().min(1).max(speakScanSummaryBodySummaryMax).describe('Completed optional summary; sensitive values are redacted before speech generation.')
-})
+  consent: zod.literal(true),
+  explanationToken: zod.string().min(1).max(speakScanSummaryBodyExplanationTokenMax),
+  summary: zod
+    .string()
+    .min(1)
+    .max(speakScanSummaryBodySummaryMax)
+    .describe(
+      'Completed optional summary; sensitive values are redacted before speech generation.'
+    ),
+});
 
-export const SpeakScanSummaryResponse = zod.unknown()
-
+export const SpeakScanSummaryResponse = zod.unknown();
 
 /**
  * @summary Scan one selected email link after consent
  */
 export const CreateSelectedEmailLinkScanParams = zod.object({
-  "scanId": zod.uuid(),
-  "linkId": zod.uuid()
-})
+  scanId: zod.uuid(),
+  linkId: zod.uuid(),
+});
 
 export const CreateSelectedEmailLinkScanBody = zod.object({
-  "consent": zod.literal(true)
-})
+  consent: zod.literal(true),
+});
 
 export const CreateSelectedEmailLinkScanResponse = zod.object({
-  "scanId": zod.uuid(),
-  "status": zod.enum(['queued', 'running']),
-  "eventsPath": zod.string(),
-  "expiresAt": zod.coerce.date()
-})
-
+  scanId: zod.uuid(),
+  status: zod.enum(['queued', 'running']),
+  eventsPath: zod.string(),
+  expiresAt: zod.coerce.date(),
+});
 
 /**
  * Server-Sent Events. Events are `progress` (ScanProgress), `completed` (ScanReport),
@@ -359,11 +537,10 @@ export const CreateSelectedEmailLinkScanResponse = zod.object({
  * @summary Stream transient scan progress and final report
  */
 export const StreamScanEventsParams = zod.object({
-  "scanId": zod.uuid()
-})
+  scanId: zod.uuid(),
+});
 
-export const StreamScanEventsResponse = zod.unknown()
-
+export const StreamScanEventsResponse = zod.unknown();
 
 /**
  * Resolves one browser-bound, single-use approval request. The request
@@ -375,21 +552,25 @@ export const StreamScanEventsResponse = zod.unknown()
  * @summary Approve or decline one proposed agent action
  */
 export const ResolveAgentApprovalParams = zod.object({
-  "scanId": zod.uuid(),
-  "requestId": zod.uuid()
-})
+  scanId: zod.uuid(),
+  requestId: zod.uuid(),
+});
 
 export const ResolveAgentApprovalBody = zod.object({
-  "decision": zod.enum(['approve', 'decline'])
-})
+  decision: zod.enum(['approve', 'decline']),
+});
 
 export const ResolveAgentApprovalResponse = zod.object({
-  "requestId": zod.uuid(),
-  "scanId": zod.uuid(),
-  "status": zod.enum(['approved', 'declined']),
-  "next": zod.enum(['running', 'finalizing']).optional().describe('running means the approved step was dispatched to the isolated worker; watch agent_action events for its result. finalizing means the report will be published from the completed checks.')
-})
-
+  requestId: zod.uuid(),
+  scanId: zod.uuid(),
+  status: zod.enum(['approved', 'declined']),
+  next: zod
+    .enum(['running', 'finalizing'])
+    .optional()
+    .describe(
+      'running means the approved step was dispatched to the isolated worker; watch agent_action events for its result. finalizing means the report will be published from the completed checks.'
+    ),
+});
 
 /**
  * @summary List supported chat models for approval-gated agent proposals
@@ -404,18 +585,19 @@ export const getAgentModelCatalogResponseModelsMax = 4;
 
 export const getAgentModelCatalogResponseDefaultModelIdMax = 100;
 
-
-
 export const GetAgentModelCatalogResponse = zod.object({
-  "models": zod.array(zod.object({
-  "id": zod.string().max(getAgentModelCatalogResponseModelsItemIdMax),
-  "label": zod.string().max(getAgentModelCatalogResponseModelsItemLabelMax),
-  "description": zod.string().max(getAgentModelCatalogResponseModelsItemDescriptionMax)
-})).max(getAgentModelCatalogResponseModelsMax),
-  "defaultModelId": zod.string().max(getAgentModelCatalogResponseDefaultModelIdMax).nullable(),
-  "inferenceEnabled": zod.boolean()
-})
-
+  models: zod
+    .array(
+      zod.object({
+        id: zod.string().max(getAgentModelCatalogResponseModelsItemIdMax),
+        label: zod.string().max(getAgentModelCatalogResponseModelsItemLabelMax),
+        description: zod.string().max(getAgentModelCatalogResponseModelsItemDescriptionMax),
+      })
+    )
+    .max(getAgentModelCatalogResponseModelsMax),
+  defaultModelId: zod.string().max(getAgentModelCatalogResponseDefaultModelIdMax).nullable(),
+  inferenceEnabled: zod.boolean(),
+});
 
 /**
  * Requires a review-enabled scan that is paused before its report
@@ -426,61 +608,69 @@ export const GetAgentModelCatalogResponse = zod.object({
  * @summary Request one approval-gated follow-up proposal
  */
 export const CreateAgentProposalParams = zod.object({
-  "scanId": zod.uuid()
-})
+  scanId: zod.uuid(),
+});
 
 export const createAgentProposalBodyModelIdMax = 100;
 
-
-export const createAgentProposalBodyModelIdRegExp = new RegExp('^[A-Za-z0-9._:-]+$');
-
+export const createAgentProposalBodyModelIdRegExp = /^[A-Za-z0-9._:-]+$/;
 
 export const CreateAgentProposalBody = zod.object({
-  "scanType": zod.enum(['url', 'email', 'email_link']),
-  "modelId": zod.string().max(createAgentProposalBodyModelIdMax).regex(createAgentProposalBodyModelIdRegExp).optional().describe('Optional chat model ID selected from the live supported agent catalog.')
-})
+  scanType: zod.enum(['url', 'email', 'email_link']),
+  modelId: zod
+    .string()
+    .max(createAgentProposalBodyModelIdMax)
+    .regex(createAgentProposalBodyModelIdRegExp)
+    .optional()
+    .describe('Optional chat model ID selected from the live supported agent catalog.'),
+});
 
 export const createAgentProposalResponseTargetLabelMax = 253;
 
-
-
 export const CreateAgentProposalResponse = zod.object({
-  "requestId": zod.uuid(),
-  "scanId": zod.uuid(),
-  "proposal": zod.record(zod.string(), zod.unknown()),
-  "status": zod.enum(['pending']),
-  "expiresAt": zod.coerce.date(),
-  "targetLabel": zod.string().max(createAgentProposalResponseTargetLabelMax).optional().describe('Destination host for a proposed email-link visit, taken from the worker\'s own link list.')
-})
-
+  requestId: zod.uuid(),
+  scanId: zod.uuid(),
+  proposal: zod.record(zod.string(), zod.unknown()),
+  status: zod.enum(['pending']),
+  expiresAt: zod.coerce.date(),
+  targetLabel: zod
+    .string()
+    .max(createAgentProposalResponseTargetLabelMax)
+    .optional()
+    .describe(
+      "Destination host for a proposed email-link visit, taken from the worker's own link list."
+    ),
+});
 
 /**
  * Cancels pending approval prompts for this browser-bound scan. A paused review then publishes its report from the completed checks.
  * @summary Cancel pending agent approval requests
  */
 export const CancelAgentApprovalsParams = zod.object({
-  "scanId": zod.uuid()
-})
+  scanId: zod.uuid(),
+});
 
 export const cancelAgentApprovalsResponseCancelledApprovalRequestsMin = 0;
 
-
-
 export const CancelAgentApprovalsResponse = zod.object({
-  "scanId": zod.uuid(),
-  "cancelledApprovalRequests": zod.int().min(cancelAgentApprovalsResponseCancelledApprovalRequestsMin),
-  "reviewFinalized": zod.boolean().optional().describe('True when a paused review was told to publish its report from the completed checks.')
-})
-
+  scanId: zod.uuid(),
+  cancelledApprovalRequests: zod
+    .int()
+    .min(cancelAgentApprovalsResponseCancelledApprovalRequestsMin),
+  reviewFinalized: zod
+    .boolean()
+    .optional()
+    .describe(
+      'True when a paused review was told to publish its report from the completed checks.'
+    ),
+});
 
 /**
  * Streams approval_required and approval_resolved events for this browser-bound scan.
  * @summary Stream browser-bound agent approval events
  */
 export const StreamAgentApprovalEventsParams = zod.object({
-  "scanId": zod.uuid()
-})
+  scanId: zod.uuid(),
+});
 
-export const StreamAgentApprovalEventsResponse = zod.unknown()
-
-
+export const StreamAgentApprovalEventsResponse = zod.unknown();

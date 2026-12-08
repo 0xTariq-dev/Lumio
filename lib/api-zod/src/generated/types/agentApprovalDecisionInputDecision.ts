@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AgentApprovalDecisionInputDecision = typeof AgentApprovalDecisionInputDecision[keyof typeof AgentApprovalDecisionInputDecision];
-
+export type AgentApprovalDecisionInputDecision =
+  (typeof AgentApprovalDecisionInputDecision)[keyof typeof AgentApprovalDecisionInputDecision];
 
 export const AgentApprovalDecisionInputDecision = {
   approve: 'approve',

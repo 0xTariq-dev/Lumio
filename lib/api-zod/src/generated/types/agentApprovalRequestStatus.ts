@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AgentApprovalRequestStatus = typeof AgentApprovalRequestStatus[keyof typeof AgentApprovalRequestStatus];
-
+export type AgentApprovalRequestStatus =
+  (typeof AgentApprovalRequestStatus)[keyof typeof AgentApprovalRequestStatus];
 
 export const AgentApprovalRequestStatus = {
   pending: 'pending',

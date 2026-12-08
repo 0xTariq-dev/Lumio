@@ -6,8 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ScanFindingStrength = typeof ScanFindingStrength[keyof typeof ScanFindingStrength];
-
+export type ScanFindingStrength = (typeof ScanFindingStrength)[keyof typeof ScanFindingStrength];
 
 export const ScanFindingStrength = {
   direct: 'direct',

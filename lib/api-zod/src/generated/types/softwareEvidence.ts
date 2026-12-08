@@ -12,9 +12,9 @@ import type { SoftwareEvidenceProduct } from './softwareEvidenceProduct';
 export interface SoftwareEvidence {
   product: SoftwareEvidenceProduct;
   /**
-     * @maxLength 30
-     * @nullable
-     */
+   * @maxLength 30
+   * @nullable
+   */
   version?: string | null;
   evidenceStrength: SoftwareEvidenceEvidenceStrength;
   evidenceSource: SoftwareEvidenceEvidenceSource;

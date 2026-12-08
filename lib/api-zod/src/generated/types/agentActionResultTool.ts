@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AgentActionResultTool = typeof AgentActionResultTool[keyof typeof AgentActionResultTool];
-
+export type AgentActionResultTool =
+  (typeof AgentActionResultTool)[keyof typeof AgentActionResultTool];
 
 export const AgentActionResultTool = {
   link_metadata_share: 'link_metadata_share',

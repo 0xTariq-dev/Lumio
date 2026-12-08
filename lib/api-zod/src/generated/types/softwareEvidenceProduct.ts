@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type SoftwareEvidenceProduct = typeof SoftwareEvidenceProduct[keyof typeof SoftwareEvidenceProduct];
-
+export type SoftwareEvidenceProduct =
+  (typeof SoftwareEvidenceProduct)[keyof typeof SoftwareEvidenceProduct];
 
 export const SoftwareEvidenceProduct = {
   WordPress: 'WordPress',

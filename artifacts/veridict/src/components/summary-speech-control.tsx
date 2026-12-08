@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from "react";
-import { LoaderCircle, Play, Square } from "lucide-react";
+import { requestSummarySpeech } from '@/lib/summary-speech';
 import {
-  createBrowserSummarySpeechPlayer,
   type SummarySpeechPlayer,
   type SummarySpeechState,
-} from "@/lib/summary-speech-player";
-import { requestSummarySpeech } from "@/lib/summary-speech";
+  createBrowserSummarySpeechPlayer,
+} from '@/lib/summary-speech-player';
+import { LoaderCircle, Play, Square } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
 export function SummarySpeechControl({
   scanId,
@@ -17,16 +17,15 @@ export function SummarySpeechControl({
   summary: string;
 }) {
   const playerRef = useRef<SummarySpeechPlayer | null>(null);
-  const [state, setState] = useState<SummarySpeechState>("idle");
-  const [error, setError] = useState("");
+  const [state, setState] = useState<SummarySpeechState>('idle');
+  const [error, setError] = useState('');
   const errorId = `speech-status-${scanId}`;
   const disclosureId = `speech-disclosure-${scanId}`;
 
   useEffect(() => {
     const player = createBrowserSummarySpeechPlayer(
-      (signal) =>
-        requestSummarySpeech(scanId, explanationToken, summary, signal),
-      setError,
+      (signal) => requestSummarySpeech(scanId, explanationToken, summary, signal),
+      setError
     );
     playerRef.current = player;
     const unsubscribe = player.subscribe(setState);
@@ -37,13 +36,13 @@ export function SummarySpeechControl({
     };
   }, [scanId, explanationToken, summary]);
 
-  const isPlaying = state === "playing";
-  const isLoading = state === "loading";
+  const isPlaying = state === 'playing';
+  const isLoading = state === 'loading';
   const label = isLoading
-    ? "Preparing spoken summary"
+    ? 'Preparing spoken summary'
     : isPlaying
-      ? "Stop spoken summary"
-      : "Play spoken summary";
+      ? 'Stop spoken summary'
+      : 'Play spoken summary';
 
   return (
     <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -65,15 +64,11 @@ export function SummarySpeechControl({
         ) : (
           <Play className="size-4 fill-current" aria-hidden="true" />
         )}
-        {isLoading
-          ? "Preparing audio…"
-          : isPlaying
-            ? "Stop audio"
-            : "Play summary"}
+        {isLoading ? 'Preparing audio…' : isPlaying ? 'Stop audio' : 'Play summary'}
       </button>
       <p id={disclosureId} className="text-xs leading-5 text-muted-foreground">
-        Clicking Play sends this summary to Vultr for speech generation. The
-        audio stays in this tab.
+        Clicking Play sends this summary to Vultr for speech generation. The audio stays in this
+        tab.
       </p>
       {error && (
         <p

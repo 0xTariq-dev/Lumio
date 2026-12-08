@@ -1,16 +1,11 @@
-import { createHash, randomUUID } from "node:crypto";
-import type { AgentProposal } from "./agent-orchestration";
+import { createHash, randomUUID } from 'node:crypto';
+import type { AgentProposal } from './agent-orchestration';
 
 const MAX_APPROVAL_LIFETIME_MS = 180_000;
 
-export type AgentApprovalStatus =
-  | "pending"
-  | "approved"
-  | "declined"
-  | "cancelled"
-  | "expired";
+export type AgentApprovalStatus = 'pending' | 'approved' | 'declined' | 'cancelled' | 'expired';
 
-export type AgentApprovalDecision = "approve" | "decline";
+export type AgentApprovalDecision = 'approve' | 'decline';
 
 export interface AgentApprovalRequest {
   requestId: string;
@@ -31,7 +26,7 @@ export interface AgentApprovalCreateOptions {
 }
 
 export interface AgentApprovalEvent {
-  type: "approval_required" | "approval_resolved";
+  type: 'approval_required' | 'approval_resolved';
   data: {
     requestId: string;
     scanId: string;
@@ -45,11 +40,7 @@ export interface AgentApprovalEvent {
 export type AgentApprovalResolution =
   | AgentApprovalRequest
   | {
-    code:
-      | "BROWSER_MISMATCH"
-      | "SCAN_MISMATCH"
-      | "REQUEST_NOT_FOUND"
-      | "REQUEST_NOT_PENDING";
+      code: 'BROWSER_MISMATCH' | 'SCAN_MISMATCH' | 'REQUEST_NOT_FOUND' | 'REQUEST_NOT_PENDING';
     };
 
 export class AgentApprovalStore {
@@ -62,7 +53,7 @@ export class AgentApprovalStore {
     this.now = options.now ?? Date.now;
     this.lifetimeMs = Math.min(
       Math.max(1, options.lifetimeMs ?? MAX_APPROVAL_LIFETIME_MS),
-      MAX_APPROVAL_LIFETIME_MS,
+      MAX_APPROVAL_LIFETIME_MS
     );
   }
 
@@ -70,7 +61,7 @@ export class AgentApprovalStore {
     scanId: string,
     proposal: AgentProposal,
     browserToken?: string,
-    options: AgentApprovalCreateOptions = {},
+    options: AgentApprovalCreateOptions = {}
   ): AgentApprovalRequest {
     const createdAt = this.now();
     const lifetimeEnd = createdAt + this.lifetimeMs;
@@ -78,7 +69,7 @@ export class AgentApprovalStore {
       requestId: randomUUID(),
       scanId,
       proposal,
-      status: "pending" as const,
+      status: 'pending' as const,
       createdAt,
       expiresAt:
         options.deadline !== undefined && Number.isFinite(options.deadline)
@@ -88,14 +79,14 @@ export class AgentApprovalStore {
       ...(options.targetLabel ? { targetLabel: options.targetLabel } : {}),
     };
     this.records.set(request.requestId, request);
-    this.publish({ type: "approval_required", data: this.eventData(request) });
+    this.publish({ type: 'approval_required', data: this.eventData(request) });
     return request;
   }
 
   subscribe(
     scanId: string,
     browserToken: string,
-    listener: (event: AgentApprovalEvent) => void,
+    listener: (event: AgentApprovalEvent) => void
   ): () => void {
     const key = `${scanId}:${bindBrowser(browserToken)}`;
     const listeners = this.listeners.get(key) ?? new Set();
@@ -113,7 +104,7 @@ export class AgentApprovalStore {
     for (const request of this.records.values()) {
       if (request.scanId !== scanId || request.browserBinding !== binding) continue;
       this.expireIfNeeded(request);
-      if (request.status === "pending") return request;
+      if (request.status === 'pending') return request;
     }
     return undefined;
   }
@@ -130,7 +121,7 @@ export class AgentApprovalStore {
         continue;
       }
       this.expireIfNeeded(request);
-      if (request.status === "pending") result.push(request);
+      if (request.status === 'pending') result.push(request);
     }
     return result;
   }
@@ -146,21 +137,21 @@ export class AgentApprovalStore {
     scanId: string,
     requestId: string,
     decision: AgentApprovalDecision,
-    browserToken?: string,
+    browserToken?: string
   ): AgentApprovalResolution {
     const request = this.records.get(requestId);
-    if (!request) return { code: "REQUEST_NOT_FOUND" };
-    if (request.scanId !== scanId) return { code: "SCAN_MISMATCH" };
+    if (!request) return { code: 'REQUEST_NOT_FOUND' };
+    if (request.scanId !== scanId) return { code: 'SCAN_MISMATCH' };
     if (
       request.browserBinding &&
       (!browserToken || request.browserBinding !== bindBrowser(browserToken))
     ) {
-      return { code: "BROWSER_MISMATCH" };
+      return { code: 'BROWSER_MISMATCH' };
     }
     this.expireIfNeeded(request);
-    if (request.status !== "pending") return { code: "REQUEST_NOT_PENDING" };
-    request.status = decision === "approve" ? "approved" : "declined";
-    this.publish({ type: "approval_resolved", data: this.eventData(request) });
+    if (request.status !== 'pending') return { code: 'REQUEST_NOT_PENDING' };
+    request.status = decision === 'approve' ? 'approved' : 'declined';
+    this.publish({ type: 'approval_resolved', data: this.eventData(request) });
     return request;
   }
 
@@ -175,21 +166,21 @@ export class AgentApprovalStore {
         continue;
       }
       this.expireIfNeeded(request);
-      if (request.status !== "pending") continue;
-      request.status = "cancelled";
-      this.publish({ type: "approval_resolved", data: this.eventData(request) });
+      if (request.status !== 'pending') continue;
+      request.status = 'cancelled';
+      this.publish({ type: 'approval_resolved', data: this.eventData(request) });
       cancelled += 1;
     }
     return cancelled;
   }
 
   private expireIfNeeded(request: AgentApprovalRequest): void {
-    if (request.status === "pending" && this.now() >= request.expiresAt) {
-      request.status = "expired";
+    if (request.status === 'pending' && this.now() >= request.expiresAt) {
+      request.status = 'expired';
     }
   }
 
-  private eventData(request: AgentApprovalRequest): AgentApprovalEvent["data"] {
+  private eventData(request: AgentApprovalRequest): AgentApprovalEvent['data'] {
     return {
       requestId: request.requestId,
       scanId: request.scanId,
@@ -205,7 +196,7 @@ export class AgentApprovalStore {
     const cutoff = this.now() - MAX_APPROVAL_LIFETIME_MS * 2;
     for (const [requestId, request] of this.records) {
       this.expireIfNeeded(request);
-      if (request.status !== "pending" && request.createdAt < cutoff) {
+      if (request.status !== 'pending' && request.createdAt < cutoff) {
         this.records.delete(requestId);
       }
     }
@@ -220,7 +211,7 @@ export class AgentApprovalStore {
 }
 
 function bindBrowser(browserToken: string): string {
-  return createHash("sha256").update(browserToken).digest("hex");
+  return createHash('sha256').update(browserToken).digest('hex');
 }
 
 export const agentApprovalStore = new AgentApprovalStore();
@@ -229,7 +220,7 @@ export function createAgentApprovalRequest(
   scanId: string,
   proposal: AgentProposal,
   browserToken: string,
-  options: AgentApprovalCreateOptions = {},
+  options: AgentApprovalCreateOptions = {}
 ): AgentApprovalRequest {
   agentApprovalStore.prune();
   return agentApprovalStore.create(scanId, proposal, browserToken, options);

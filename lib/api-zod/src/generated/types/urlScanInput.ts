@@ -8,10 +8,10 @@
 
 export interface UrlScanInput {
   /**
-     * Absolute HTTP(S) URL or bare public domain/IP. Bare targets use HTTPS.
-     * @minLength 1
-     * @maxLength 2048
-     */
+   * Absolute HTTP(S) URL or bare public domain/IP. Bare targets use HTTPS.
+   * @minLength 1
+   * @maxLength 2048
+   */
   url: string;
   consent: true;
   /** Opt in to an approval-gated follow-up review before the report is published. Every follow-up step still requires its own approval. */

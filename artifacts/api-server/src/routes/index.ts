@@ -1,8 +1,8 @@
-import { Router, type IRouter } from "express";
-import healthRouter from "./health";
-import analyzerRouter from "./analyzer";
-import explanationsRouter from "./explanations";
-import agentRouter from "./agent";
+import { type IRouter, Router } from 'express';
+import agentRouter from './agent';
+import analyzerRouter from './analyzer';
+import explanationsRouter from './explanations';
+import healthRouter from './health';
 
 const router: IRouter = Router();
 

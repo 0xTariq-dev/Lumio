@@ -9,8 +9,8 @@
 /**
  * Status of the consented document-summary request. Omitted unless document parsing was explicitly requested.
  */
-export type ScanReportDocumentSummaryStatus = typeof ScanReportDocumentSummaryStatus[keyof typeof ScanReportDocumentSummaryStatus];
-
+export type ScanReportDocumentSummaryStatus =
+  (typeof ScanReportDocumentSummaryStatus)[keyof typeof ScanReportDocumentSummaryStatus];
 
 export const ScanReportDocumentSummaryStatus = {
   completed: 'completed',

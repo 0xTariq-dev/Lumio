@@ -1,4 +1,4 @@
-export type SummarySpeechState = "idle" | "loading" | "playing" | "stopped" | "error";
+export type SummarySpeechState = 'idle' | 'loading' | 'playing' | 'stopped' | 'error';
 
 export interface SummarySpeechAudio {
   paused: boolean;
@@ -19,10 +19,10 @@ export interface SummarySpeechPlayerDependencies {
 }
 
 const PLAYBACK_ERROR =
-  "Audio playback is unavailable. The readable summary and report are unchanged.";
+  'Audio playback is unavailable. The readable summary and report are unchanged.';
 
 export class SummarySpeechPlayer {
-  private state: SummarySpeechState = "idle";
+  private state: SummarySpeechState = 'idle';
   private listeners = new Set<(state: SummarySpeechState) => void>();
   private audio: SummarySpeechAudio | null = null;
   private objectUrl: string | null = null;
@@ -31,10 +31,7 @@ export class SummarySpeechPlayer {
   private readonly dependencies: SummarySpeechPlayerDependencies;
   private readonly onError: (message: string) => void;
 
-  constructor(
-    dependencies: SummarySpeechPlayerDependencies,
-    onError: (message: string) => void,
-  ) {
+  constructor(dependencies: SummarySpeechPlayerDependencies, onError: (message: string) => void) {
     this.dependencies = dependencies;
     this.onError = onError;
   }
@@ -46,11 +43,11 @@ export class SummarySpeechPlayer {
   }
 
   async toggle(): Promise<void> {
-    if (this.disposed || this.state === "loading") return;
+    if (this.disposed || this.state === 'loading') return;
     if (this.audio && !this.audio.paused) {
       this.audio.pause();
       this.audio.currentTime = 0;
-      this.setState("stopped");
+      this.setState('stopped');
       return;
     }
     if (this.audio) {
@@ -60,7 +57,7 @@ export class SummarySpeechPlayer {
 
     const controller = new AbortController();
     this.controller = controller;
-    this.setState("loading");
+    this.setState('loading');
     try {
       const blob = await this.dependencies.requestAudio(controller.signal);
       if (this.disposed || controller.signal.aborted) return;
@@ -68,16 +65,16 @@ export class SummarySpeechPlayer {
       this.objectUrl = url;
       const audio = this.dependencies.createAudio(url);
       this.audio = audio;
-      audio.onended = () => this.setState("stopped");
+      audio.onended = () => this.setState('stopped');
       audio.onerror = () => {
         this.onError(PLAYBACK_ERROR);
-        this.setState("error");
+        this.setState('error');
       };
       await this.playAudio(audio);
     } catch (error) {
       if (!this.disposed && !controller.signal.aborted) {
         this.onError(error instanceof Error ? error.message : PLAYBACK_ERROR);
-        this.setState("error");
+        this.setState('error');
       }
     } finally {
       if (this.controller === controller) this.controller = null;
@@ -94,7 +91,7 @@ export class SummarySpeechPlayer {
       this.audio.currentTime = 0;
       this.audio.onended = null;
       this.audio.onerror = null;
-      this.audio.removeAttribute("src");
+      this.audio.removeAttribute('src');
       this.audio.load();
       this.audio = null;
     }
@@ -109,11 +106,11 @@ export class SummarySpeechPlayer {
     try {
       audio.currentTime = 0;
       await audio.play();
-      if (!this.disposed) this.setState("playing");
+      if (!this.disposed) this.setState('playing');
     } catch {
       if (!this.disposed) {
         this.onError(PLAYBACK_ERROR);
-        this.setState("error");
+        this.setState('error');
       }
     }
   }
@@ -127,7 +124,7 @@ export class SummarySpeechPlayer {
 
 export function createBrowserSummarySpeechPlayer(
   requestAudio: (signal: AbortSignal) => Promise<Blob>,
-  onError: (message: string) => void,
+  onError: (message: string) => void
 ): SummarySpeechPlayer {
   return new SummarySpeechPlayer(
     {
@@ -136,6 +133,6 @@ export function createBrowserSummarySpeechPlayer(
       revokeObjectURL: (url) => URL.revokeObjectURL(url),
       createAudio: (url) => new Audio(url),
     },
-    onError,
+    onError
   );
 }

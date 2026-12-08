@@ -9,8 +9,8 @@
 /**
  * running means the approved step was dispatched to the isolated worker; watch agent_action events for its result. finalizing means the report will be published from the completed checks.
  */
-export type AgentApprovalResponseNext = typeof AgentApprovalResponseNext[keyof typeof AgentApprovalResponseNext];
-
+export type AgentApprovalResponseNext =
+  (typeof AgentApprovalResponseNext)[keyof typeof AgentApprovalResponseNext];
 
 export const AgentApprovalResponseNext = {
   running: 'running',

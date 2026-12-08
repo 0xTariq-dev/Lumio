@@ -6,8 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type ScanSnapshotType = typeof ScanSnapshotType[keyof typeof ScanSnapshotType];
-
+export type ScanSnapshotType = (typeof ScanSnapshotType)[keyof typeof ScanSnapshotType];
 
 export const ScanSnapshotType = {
   url: 'url',

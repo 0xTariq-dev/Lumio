@@ -1,0 +1,45 @@
+# Constraints
+
+Last reviewed: 2026-12-05 by @0xTariq-dev
+
+## Floor (always enforced, no setup required)
+
+- No new suppression comments: `@ts-ignore`, `eslint-disable`, `# noqa`, `# type: ignore`
+- No unimplemented stubs: `throw new Error("Not implemented")`, empty `catch {}`
+- No skipped or deleted tests without a reason in the commit message
+- No secrets in source
+- This file does not get weakened to make a change pass
+
+## Available checks
+
+| Dimension | Rule | Checked by | Runs at |
+|-----------|------|-----------|---------|
+| Types | Zero type errors | `pnpm run typecheck` | On demand |
+
+## Pending enforcement
+
+| Dimension | Rule | What is needed |
+|-----------|------|----------------|
+| Lint | Zero errors from our config | Install Biome and wire up the lint script |
+| Coverage | Changed lines ≥ current baseline | Install Vitest and its coverage provider, establish a baseline, and wire up a changed-line check in CI. Current Vitest coverage is report-only |
+
+## Planned checks with external tools
+
+| Dimension | Rule | Proposed command | Intended checkpoint |
+|-----------|------|------------------|---------------------|
+| Secrets | No secrets in source | `gitleaks detect --redact` | every edit |
+| Security: code | No high findings | `semgrep scan --config p/default --config p/owasp-top-ten` | CI |
+| Security: deps | Nothing at high or above | `osv-scanner scan source -r .` | CI |
+| Accessibility | Zero critical or serious | `axe $PREVIEW_URL --tags wcag2a,wcag2aa,wcag21aa` | preview deploy |
+
+These checks are pending installation and integration at the listed checkpoints.
+
+## Measured, not yet enforced
+
+| Metric | Today | Direction |
+|--------|-------|-----------|
+| Project coverage | TBD | must not fall |
+| Bundle size (main) | TBD | must not grow |
+| LCP | TBD | must not exceed |
+| CLS | TBD | must not exceed |
+

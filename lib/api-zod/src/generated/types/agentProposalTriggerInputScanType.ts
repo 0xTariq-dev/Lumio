@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type AgentProposalTriggerInputScanType = typeof AgentProposalTriggerInputScanType[keyof typeof AgentProposalTriggerInputScanType];
-
+export type AgentProposalTriggerInputScanType =
+  (typeof AgentProposalTriggerInputScanType)[keyof typeof AgentProposalTriggerInputScanType];
 
 export const AgentProposalTriggerInputScanType = {
   url: 'url',

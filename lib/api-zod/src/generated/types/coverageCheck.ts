@@ -12,8 +12,8 @@ export interface CoverageCheck {
   name: string;
   status: CoverageCheckStatus;
   /**
-     * @maxLength 200
-     * @nullable
-     */
+   * @maxLength 200
+   * @nullable
+   */
   reason?: string | null;
 }

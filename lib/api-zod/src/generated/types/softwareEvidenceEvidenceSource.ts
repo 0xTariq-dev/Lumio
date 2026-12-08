@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type SoftwareEvidenceEvidenceSource = typeof SoftwareEvidenceEvidenceSource[keyof typeof SoftwareEvidenceEvidenceSource];
-
+export type SoftwareEvidenceEvidenceSource =
+  (typeof SoftwareEvidenceEvidenceSource)[keyof typeof SoftwareEvidenceEvidenceSource];
 
 export const SoftwareEvidenceEvidenceSource = {
   html_generator_and_wp_asset_path: 'html_generator_and_wp_asset_path',
